@@ -1,0 +1,2766 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Constructura S4</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --bg: #09090b;
+            --bg2: #18181b;
+            --bg3: #27272a;
+            --bg4: #3f3f46;
+            --bg5: #52525b;
+            --border: rgba(255, 255, 255, 0.06);
+            --border2: rgba(255, 255, 255, 0.12);
+            --text: #f4f4f5;
+            --text2: #a1a1aa;
+            --text3: #71717a;
+            --accent: #d97706;
+            --accent2: #f59e0b;
+            --blue: #3b82f6;
+            --green: #10b981;
+            --red: #ef4444;
+            --orange: #f59e0b;
+            --purple: #8b5cf6;
+            --teal: #06b6d4;
+            --r: 10px;
+            --r2: 6px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            font-size: 13px;
+            overflow: hidden;
+        }
+
+        #login {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(ellipse at 50% 20%, rgba(240, 165, 0, .1) 0%, transparent 55%), var(--bg);
+            z-index: 999;
+        }
+
+        .lbox {
+            background: var(--bg2);
+            border: 1px solid var(--border2);
+            border-radius: 18px;
+            padding: 44px 40px;
+            width: 400px;
+            box-shadow: 0 32px 100px rgba(0, 0, 0, .6);
+        }
+
+        .llogo {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .llogo .ico {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--accent), #ff8c00);
+            border-radius: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin-bottom: 14px;
+            box-shadow: 0 8px 24px rgba(240, 165, 0, .3);
+        }
+
+        .llogo h1 {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -.3px;
+        }
+
+        .llogo p {
+            font-size: 12px;
+            color: var(--text2);
+            margin-top: 3px;
+        }
+
+        .fg {
+            margin-bottom: 16px;
+        }
+
+        .fg label {
+            display: block;
+            font-size: 11px;
+            color: var(--text2);
+            margin-bottom: 6px;
+            font-weight: 600;
+            letter-spacing: .3px;
+        }
+
+        .fg input {
+            width: 100%;
+            background: var(--bg3);
+            border: 1px solid var(--border2);
+            border-radius: var(--r2);
+            padding: 11px 14px;
+            color: var(--text);
+            font-size: 13px;
+            outline: none;
+            transition: border-color .2s;
+        }
+
+        .fg input:focus {
+            border-color: var(--accent);
+        }
+
+        .btn-login {
+            width: 100%;
+            background: linear-gradient(135deg, var(--accent), #ff8c00);
+            color: #000;
+            border: none;
+            border-radius: var(--r2);
+            padding: 13px;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            margin-top: 6px;
+            letter-spacing: .2px;
+        }
+
+        .btn-login:hover {
+            opacity: .9;
+        }
+
+        .lhint {
+            margin-top: 18px;
+            padding: 12px 14px;
+            background: var(--bg3);
+            border-radius: var(--r2);
+            border: 1px solid var(--border);
+        }
+
+        .lhint p {
+            font-size: 11px;
+            color: var(--text3);
+            line-height: 1.9;
+        }
+
+        .lhint strong {
+            color: var(--text2);
+        }
+
+        .lerr {
+            color: var(--red);
+            font-size: 12px;
+            text-align: center;
+            margin-top: 10px;
+            display: none;
+        }
+
+        #app {
+            display: none;
+            height: 100vh;
+            flex-direction: row;
+        }
+
+        #sb {
+            width: 230px;
+            min-width: 230px;
+            background: var(--bg2);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        #main {
+            flex: 1;
+            overflow-y: auto;
+            background: var(--bg);
+        }
+
+        .sb-top {
+            padding: 18px 14px 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .sb-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sb-brand .ico {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, var(--accent), #ff8c00);
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+        }
+
+        .sb-brand .name {
+            font-size: 13px;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .sb-brand .ver {
+            font-size: 10px;
+            color: var(--text3);
+        }
+
+        .sb-user {
+            margin-top: 12px;
+            background: var(--bg3);
+            border-radius: var(--r2);
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .av {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 800;
+            color: #000;
+            flex-shrink: 0;
+        }
+
+        .uname {
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .urole {
+            font-size: 10px;
+            color: var(--text3);
+        }
+
+        .sb-nav {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 8px;
+        }
+
+        .nsec {
+            margin-bottom: 14px;
+        }
+
+        .nlab {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text3);
+            text-transform: uppercase;
+            letter-spacing: .9px;
+            padding: 0 8px;
+            margin-bottom: 5px;
+        }
+
+        .ni {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 9px 10px;
+            border-radius: var(--r2);
+            cursor: pointer;
+            color: var(--text2);
+            transition: all .15s;
+            font-size: 12px;
+            font-weight: 500;
+            margin-bottom: 1px;
+        }
+
+        .ni:hover {
+            background: var(--bg3);
+            color: var(--text);
+        }
+
+        .ni.active {
+            background: rgba(240, 165, 0, .12);
+            color: var(--accent);
+        }
+
+        .ni .ic {
+            font-size: 14px;
+            width: 18px;
+            text-align: center;
+        }
+
+        .nbadge {
+            margin-left: auto;
+            background: var(--red);
+            color: #fff;
+            font-size: 9px;
+            padding: 2px 5px;
+            border-radius: 8px;
+            font-weight: 700;
+        }
+
+        .sb-footer {
+            padding: 10px;
+            border-top: 1px solid var(--border);
+        }
+
+        .btn-out {
+            width: 100%;
+            background: transparent;
+            border: 1px solid var(--border2);
+            color: var(--text2);
+            border-radius: var(--r2);
+            padding: 8px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .btn-out:hover {
+            background: var(--bg3);
+            color: var(--text);
+        }
+
+        .pg {
+            display: none;
+        }
+
+        .pg.active {
+            display: block;
+        }
+
+        .ph {
+            padding: 18px 22px 14px;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg2);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .ph h2 {
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: -.2px;
+        }
+
+        .ph p {
+            font-size: 11px;
+            color: var(--text2);
+            margin-top: 2px;
+        }
+
+        .pb {
+            padding: 18px 22px;
+        }
+
+        .card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+
+        .ct {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .sg {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .sc {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            padding: 14px 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sc::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+        }
+
+        .sc.a::after {
+            background: var(--accent);
+        }
+
+        .sc.b::after {
+            background: var(--blue);
+        }
+
+        .sc.g::after {
+            background: var(--green);
+        }
+
+        .sc.r::after {
+            background: var(--red);
+        }
+
+        .sc.p::after {
+            background: var(--purple);
+        }
+
+        .sc.t::after {
+            background: var(--teal);
+        }
+
+        .sl {
+            font-size: 10px;
+            color: var(--text3);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            margin-bottom: 4px;
+        }
+
+        .sv {
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .ss {
+            font-size: 10px;
+            color: var(--text3);
+            margin-top: 2px;
+        }
+
+        .tw {
+            overflow-x: auto;
+            border-radius: var(--r2);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        th {
+            background: var(--bg3);
+            color: var(--text2);
+            font-weight: 700;
+            padding: 9px 11px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+            font-size: 11px;
+        }
+
+        td {
+            padding: 9px 11px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text);
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, .015);
+        }
+
+        .b {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .b-g {
+            background: rgba(34, 200, 122, .13);
+            color: #4ade80;
+        }
+
+        .b-y {
+            background: rgba(240, 165, 0, .13);
+            color: #fbbf24;
+        }
+
+        .b-b {
+            background: rgba(74, 143, 239, .13);
+            color: #60a5fa;
+        }
+
+        .b-r {
+            background: rgba(240, 82, 82, .13);
+            color: #f87171;
+        }
+
+        .b-p {
+            background: rgba(155, 109, 255, .13);
+            color: #c084fc;
+        }
+
+        .b-t {
+            background: rgba(6, 182, 212, .13);
+            color: #22d3ee;
+        }
+
+        .b-gray {
+            background: rgba(255, 255, 255, .07);
+            color: #9ca3af;
+        }
+
+        .pb2 {
+            height: 5px;
+            background: var(--bg4);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .pf {
+            height: 100%;
+            border-radius: 3px;
+        }
+
+        .btn {
+            padding: 7px 14px;
+            border-radius: var(--r2);
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: all .2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-a {
+            background: var(--accent);
+            color: #000;
+        }
+
+        .btn-a:hover {
+            background: var(--accent2);
+        }
+
+        .btn-s {
+            background: var(--bg3);
+            color: var(--text2);
+            border: 1px solid var(--border2);
+        }
+
+        .btn-s:hover {
+            background: var(--bg4);
+            color: var(--text);
+        }
+
+        .btn-g {
+            background: rgba(34, 200, 122, .13);
+            color: #4ade80;
+            border: 1px solid rgba(34, 200, 122, .2);
+        }
+
+        .btn-d {
+            background: rgba(240, 82, 82, .13);
+            color: #f87171;
+            border: 1px solid rgba(240, 82, 82, .2);
+        }
+
+        .btn-sm {
+            padding: 4px 9px;
+            font-size: 10px;
+        }
+
+        .mo {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .75);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 500;
+        }
+
+        .mo.open {
+            display: flex;
+        }
+
+        .md {
+            background: var(--bg2);
+            border: 1px solid var(--border2);
+            border-radius: 14px;
+            padding: 26px;
+            width: 560px;
+            max-width: 96vw;
+            max-height: 88vh;
+            overflow-y: auto;
+            box-shadow: 0 32px 100px rgba(0, 0, 0, .7);
+        }
+
+        .mh {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+
+        .mh h3 {
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .mc {
+            background: none;
+            border: none;
+            color: var(--text2);
+            font-size: 20px;
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .mc:hover {
+            color: var(--text);
+            background: var(--bg3);
+        }
+
+        .fr {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .ff {
+            margin-bottom: 12px;
+        }
+
+        .ff label {
+            display: block;
+            font-size: 10px;
+            color: var(--text2);
+            margin-bottom: 5px;
+            font-weight: 700;
+            letter-spacing: .3px;
+        }
+
+        .ff input,
+        .ff select,
+        .ff textarea {
+            width: 100%;
+            background: var(--bg3);
+            border: 1px solid var(--border2);
+            border-radius: var(--r2);
+            padding: 9px 12px;
+            color: var(--text);
+            font-size: 12px;
+            outline: none;
+            transition: border-color .2s;
+            font-family: inherit;
+        }
+
+        .ff input:focus,
+        .ff select:focus,
+        .ff textarea:focus {
+            border-color: var(--accent);
+        }
+
+        .ff textarea {
+            resize: vertical;
+            min-height: 65px;
+        }
+
+        .ma {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+        }
+
+        #det {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            z-index: 400;
+            overflow-y: auto;
+        }
+
+        .dh {
+            padding: 14px 22px;
+            background: var(--bg2);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .dt {
+            display: flex;
+            gap: 2px;
+            padding: 0 22px;
+            background: var(--bg2);
+            border-bottom: 1px solid var(--border);
+            overflow-x: auto;
+        }
+
+        .tb {
+            padding: 10px 14px;
+            border: none;
+            background: none;
+            color: var(--text2);
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            border-bottom: 2px solid transparent;
+            transition: all .15s;
+            white-space: nowrap;
+        }
+
+        .tb.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+
+        .tp {
+            display: none;
+            padding: 18px 22px;
+        }
+
+        .tp.active {
+            display: block;
+        }
+
+        .g2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .g3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 14px;
+        }
+
+        .fb {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .fg2 {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mt2 {
+            margin-top: 14px;
+        }
+
+        .tg {
+            color: var(--green);
+        }
+
+        .tr2 {
+            color: var(--red);
+        }
+
+        .ta {
+            color: var(--accent);
+        }
+
+        .ts {
+            font-size: 11px;
+        }
+
+        .tx {
+            color: var(--text2);
+        }
+
+        .mono {
+            font-family: monospace;
+            font-size: 12px;
+        }
+
+        .sep {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 14px 0;
+        }
+
+        .ch {
+            position: relative;
+            height: 190px;
+            margin-top: 8px;
+        }
+
+        canvas {
+            max-width: 100% !important;
+        }
+
+        .kv {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .kv:last-child {
+            border-bottom: none;
+        }
+
+        .kv .k {
+            font-size: 11px;
+            color: var(--text2);
+        }
+
+        .kv .v {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 600;
+            background: var(--bg4);
+            color: var(--text2);
+        }
+
+        .nota-box {
+            background: var(--bg3);
+            border-radius: var(--r2);
+            padding: 10px;
+            font-size: 11px;
+            color: var(--text2);
+            line-height: 1.7;
+            border-left: 3px solid var(--accent);
+        }
+
+        .obra-row {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            padding: 16px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: border-color .2s;
+        }
+
+        .obra-row:hover {
+            border-color: var(--accent);
+        }
+
+        .semaforo {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .gantt-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .gantt-label {
+            width: 160px;
+            font-size: 11px;
+            color: var(--text2);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .gantt-bar-wrap {
+            flex: 1;
+            height: 18px;
+            background: var(--bg3);
+            border-radius: 3px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .gantt-bar {
+            height: 100%;
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            padding-left: 6px;
+            font-size: 10px;
+            font-weight: 700;
+            color: #000;
+        }
+
+        .gantt-pct {
+            position: absolute;
+            right: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 10px;
+            color: var(--text2);
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--bg5);
+            border-radius: 3px;
+        }
+
+        select option {
+            background: #1a2236;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="login">
+        <div class="lbox">
+            <div class="llogo">
+                <div class="ico">🏗️</div>
+                <h1>Constructura S4</h1>
+                <p>Sistema integral de gestión de obras · v2.0</p>
+            </div>
+            <div class="fg"><label>USUARIO</label><input id="lu" placeholder="ingresa tu usuario" autocomplete="off"
+                    onkeydown="if(event.key==='Enter')doLogin()"></div>
+            <div class="fg"><label>CONTRASEÑA</label><input type="password" id="lp" placeholder="••••••••"
+                    onkeydown="if(event.key==='Enter')doLogin()"></div>
+            <button class="btn-login" onclick="doLogin()">Ingresar al sistema →</button>
+            <div class="lerr" id="lerr">Usuario o contraseña incorrectos</div>
+            <div class="lhint">
+                <p>
+                    <strong>gerente</strong> / gerente2024 &nbsp;·&nbsp; <strong>jefe</strong> / jefe2024<br>
+                    <strong>admin</strong> / admin2024 &nbsp;·&nbsp; <strong>visor</strong> / visor2024
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div id="app">
+        <div id="sb">
+            <div class="sb-top">
+                <div class="sb-brand">
+                    <div class="ico">🏗️</div>
+                    <div>
+                        <div class="name">Constructura S4</div>
+                        <div class="ver">Sistema integral v2.0</div>
+                    </div>
+                </div>
+                <div class="sb-user">
+                    <div class="av" id="sbav" style="background:var(--accent)">G</div>
+                    <div>
+                        <div class="uname" id="sbname">Gerente</div>
+                        <div class="urole" id="sbrole">Administrador general</div>
+                    </div>
+                </div>
+            </div>
+            <nav class="sb-nav">
+                <div class="nsec">
+                    <div class="nlab">Principal</div>
+                    <div class="ni active" onclick="go('dashboard')"><span class="ic">📊</span>Dashboard</div>
+                    <div class="ni" onclick="go('obras')"><span class="ic">🏢</span>Obras <span class="nbadge"
+                            id="nc-obras">0</span></div>
+                </div>
+                <div class="nsec">
+                    <div class="nlab">Gestión técnica</div>
+                    <div class="ni" onclick="go('materiales')"><span class="ic">📦</span>Materiales / Stock</div>
+                    <div class="ni" onclick="go('cotizaciones')"><span class="ic">📋</span>Cotizaciones</div>
+                    <div class="ni" onclick="go('subcontratos')"><span class="ic">👷</span>Subcontratos</div>
+                    <div class="ni" onclick="go('hitos')"><span class="ic">📅</span>Cronograma</div>
+                </div>
+                <div class="nsec">
+                    <div class="nlab">Finanzas</div>
+                    <div class="ni" onclick="go('ep')"><span class="ic">💰</span>Estados de pago</div>
+                    <div class="ni" onclick="go('flujo')"><span class="ic">📈</span>Flujo de caja</div>
+                </div>
+                <div class="nsec">
+                    <div class="nlab">Calidad y seguridad</div>
+                    <div class="ni" onclick="go('ncs')"><span class="ic">⚠️</span>No conformidades</div>
+                    <div class="ni" onclick="go('compras')"><span class="ic">🧾</span>Control Compras</div>
+                </div>
+                <div class="nsec">
+                    <div class="nlab">Reportes</div>
+                    <div class="ni" onclick="go('alertas')"><span class="ic">🔔</span>Alertas <span class="nbadge"
+                            id="nc-alertas">0</span></div>
+                    <div class="ni" id="nav-usr" style="display:none" onclick="go('usuarios')"><span
+                            class="ic">👤</span>Usuarios</div>
+                </div>
+            </nav>
+            <div class="sb-footer"><button class="btn-out" onclick="doLogout()">⬅ Cerrar sesión</button></div>
+        </div>
+
+        <div id="main">
+
+            <!-- DASHBOARD -->
+            <div class="pg active" id="pg-dashboard">
+                <div class="ph">
+                    <div>
+                        <h2>Dashboard ejecutivo</h2>
+                        <p id="dash-fecha"></p>
+                    </div>
+                </div>
+                <div class="pb">
+                    <div class="sg" id="dash-stats"></div>
+                    <div class="g2">
+                        <div class="card">
+                            <div class="ct">📊 Presupuesto vs Gasto real</div>
+                            <div class="ch"><canvas id="c-pres"></canvas></div>
+                        </div>
+                        <div class="card">
+                            <div class="ct">📈 Avance por obra (%)</div>
+                            <div class="ch"><canvas id="c-av"></canvas></div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="ct">🏢 Estado de obras</div>
+                        <div class="tw">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th></th>
+                                        <th>Obra</th>
+                                        <th>Responsable</th>
+                                        <th>Estado</th>
+                                        <th>Avance</th>
+                                        <th>Presupuesto</th>
+                                        <th>Gasto real</th>
+                                        <th>Variación</th>
+                                        <th>Presp.</th>
+                                        <th>ITO</th>
+                                        <th>Próx. hito</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dt-obras"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="g3">
+                        <div class="card">
+                            <div class="ct">🔔 Alertas críticas</div>
+                            <div id="dash-alertas"></div>
+                        </div>
+                        <div class="card">
+                            <div class="ct">📦 Stock crítico</div>
+                            <div id="dash-stock"></div>
+                        </div>
+                        <div class="card">
+                            <div class="ct">💰 Cotizaciones pendientes</div>
+                            <div id="dash-cots"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- OBRAS -->
+            <div class="pg" id="pg-obras">
+                <div class="ph">
+                    <div>
+                        <h2>Obras</h2>
+                        <p>Gestión completa del portafolio de proyectos</p>
+                    </div><button class="btn btn-a" id="btn-no" onclick="openM('m-obra')">+ Nueva obra</button>
+                </div>
+                <div class="pb">
+                    <div class="fg2" style="margin-bottom:14px">
+                        <select id="f-est" onchange="renderObras()"
+                            style="background:var(--bg2);border:1px solid var(--border2);color:var(--text);padding:7px 12px;border-radius:var(--r2);font-size:11px">
+                            <option value="">Todos los estados</option>
+                            <option>Licitación</option>
+                            <option>Activa</option>
+                            <option>Pausada</option>
+                            <option>Terminada</option>
+                        </select>
+                        <select id="f-tipo" onchange="renderObras()"
+                            style="background:var(--bg2);border:1px solid var(--border2);color:var(--text);padding:7px 12px;border-radius:var(--r2);font-size:11px">
+                            <option value="">Todos los tipos</option>
+                            <option>Edificio residencial</option>
+                            <option>Edificio oficinas</option>
+                            <option>Casa</option>
+                            <option>Industria</option>
+                            <option>Infraestructura</option>
+                            <option>Remodelación</option>
+                        </select>
+                    </div>
+                    <div id="obras-list"></div>
+                </div>
+            </div>
+
+            <!-- MATERIALES -->
+            <div class="pg" id="pg-materiales">
+                <div class="ph">
+                    <div>
+                        <h2>Materiales / Stock</h2>
+                        <p>Control de insumos, consumos y pedidos</p>
+                    </div><button class="btn btn-a" id="btn-nm" onclick="openM('m-mat')">+ Registrar</button>
+                </div>
+                <div class="pb">
+                    <div class="fg2" style="margin-bottom:12px">
+                        <select id="f-mo" onchange="renderMats()"
+                            style="background:var(--bg2);border:1px solid var(--border2);color:var(--text);padding:7px 12px;border-radius:var(--r2);font-size:11px">
+                            <option value="">Todas las obras</option>
+                        </select>
+                        <select id="f-mc" onchange="renderMats()"
+                            style="background:var(--bg2);border:1px solid var(--border2);color:var(--text);padding:7px 12px;border-radius:var(--r2);font-size:11px">
+                            <option value="">Todas las categorías</option>
+                            <option>Áridos y hormigón</option>
+                            <option>Acero y fierro</option>
+                            <option>Moldaje</option>
+                            <option>Instalaciones</option>
+                            <option>Terminaciones</option>
+                            <option>Equipos</option>
+                            <option>Otros</option>
+                        </select>
+                        <select id="f-ms" onchange="renderMats()"
+                            style="background:var(--bg2);border:1px solid var(--border2);color:var(--text);padding:7px 12px;border-radius:var(--r2);font-size:11px">
+                            <option value="">Todo el stock</option>
+                            <option value="c">Stock crítico</option>
+                            <option value="ok">Stock OK</option>
+                        </select>
+                    </div>
+                    <div class="card" style="padding:0">
+                        <div class="tw">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Obra</th>
+                                        <th>Material</th>
+                                        <th>Cat.</th>
+                                        <th>U.</th>
+                                        <th>Presup.</th>
+                                        <th>Real</th>
+                                        <th>% Uso</th>
+                                        <th>P. Unit.</th>
+                                        <th>T. Presup.</th>
+                                        <th>T. Real</th>
+                                        <th>Diferencia</th>
+                                        <th>Stock</th>
+                                        <th>Proveedor</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dt-mats"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COTIZACIONES -->
+            <div class="pg" id="pg-cotizaciones">
+                <div class="ph">
+                    <div>
+                        <h2>Cotizaciones y proveedores</h2>
+                        <p>Comparativo de ofertas y aprobaciones</p>
+                    </div><button class="btn btn-a" id="btn-nc" onclick="openM('m-cot')">+ Nueva cotización</button>
+                </div>
+                <div class="pb">
+                    <div class="fg2" style="margin-bottom:12px">
+                        <select id="f-co" onchange="renderCots()"
+                            style="background:var(--bg2);border:1px solid var(--border2);color:var(--text);padding:7px 12px;border-radius:var(--r2);font-size:11px">
+                            <option value="">Todas las obras</option>
+                        </select>
+                        <select id="f-ce" onchange="renderCots()"
+                            style="background:var(--bg2);border:1px solid var(--border2);color:var(--text);padding:7px 12px;border-radius:var(--r2);font-size:11px">
+                            <option value="">Todos los estados</option>
+                            <option>Pendiente</option>
+                            <option>Aprobada</option>
+                            <option>Rechazada</option>
+                        </select>
+                    </div>
+                    <div class="card" style="padding:0">
+                        <div class="tw">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Obra</th>
+                                        <th>Ítem</th>
+                                        <th>Proveedor</th>
+                                        <th>Monto</th>
+                                        <th>Fecha</th>
+                                        <th>Validez</th>
+                                        <th>F. Pago</th>
+                                        <th>Estado</th>
+                                        <th>Aprobó</th>
+                                        <th>Notas</th>
+                                        <th id="cot-ah"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dt-cots"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUBCONTRATOS -->
+            <div class="pg" id="pg-subcontratos">
+                <div class="ph">
+                    <div>
+                        <h2>Subcontratos y mano de obra</h2>
+                        <p>Empresas, contratos, pagos y avances</p>
+                    </div><button class="btn btn-a" id="btn-ns" onclick="openM('m-sub')">+ Nuevo
+                        subcontrato</button>
+                </div>
+                <div class="pb">
+                    <div class="card" style="padding:0">
+                        <div class="tw">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Obra</th>
+                                        <th>Empresa</th>
+                                        <th>RUT</th>
+                                        <th>Especialidad</th>
+                                        <th>Monto contrato</th>
+                                        <th>Avance</th>
+                                        <th>Pagado</th>
+                                        <th>Retenido</th>
+                                        <th>Saldo</th>
+                                        <th>Estado</th>
+                                        <th>Contacto</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dt-subs"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HITOS -->
+            <div class="pg" id="pg-hitos">
+                <div class="ph">
+                    <div>
+                        <h2>Cronograma de hitos</h2>
+                        <p>Fases, plazos y Gantt por obra</p>
+                    </div><button class="btn btn-a" id="btn-nh" onclick="openM('m-hito')">+ Nuevo hito</button>
+                </div>
+                <div class="pb">
+                    <div class="fg2" style="margin-bottom:12px"><select id="f-ho" onchange="renderHitos()"
+                            style="background:var(--bg2);border:1px solid var(--border2);color:var(--text);padding:7px 12px;border-radius:var(--r2);font-size:11px">
+                            <option value="">Todas las obras</option>
+                        </select></div>
+                    <div id="hitos-cont"></div>
+                </div>
+            </div>
+
+            <!-- ESTADOS DE PAGO -->
+            <div class="pg" id="pg-ep">
+                <div class="ph">
+                    <div>
+                        <h2>Estados de pago</h2>
+                        <p>Emisión, seguimiento y cobranza de EPOs</p>
+                    </div><button class="btn btn-a" id="btn-nep" onclick="openM('m-ep')">+ Nuevo EPO</button>
+                </div>
+                <div class="pb">
+                    <div class="card" style="padding:0">
+                        <div class="tw">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Obra</th>
+                                        <th>EPO N°</th>
+                                        <th>Descripción</th>
+                                        <th>Monto bruto</th>
+                                        <th>Retención</th>
+                                        <th>Neto a cobrar</th>
+                                        <th>F. Emisión</th>
+                                        <th>F. Pago est.</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dt-ep"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FLUJO CAJA -->
+            <div class="pg" id="pg-flujo">
+                <div class="ph">
+                    <div>
+                        <h2>Flujo de caja</h2>
+                        <p>Ingresos, egresos y saldo proyectado</p>
+                    </div><button class="btn btn-a" id="btn-nfl" onclick="openM('m-flujo')">+ Registrar
+                        movimiento</button>
+                </div>
+                <div class="pb">
+                    <div class="sg" id="flujo-stats"></div>
+                    <div class="card">
+                        <div class="ct">💹 Curva ingresos vs egresos</div>
+                        <div class="ch"><canvas id="c-flujo"></canvas></div>
+                    </div>
+                    <div class="card" style="padding:0">
+                        <div class="tw">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Obra</th>
+                                        <th>Tipo</th>
+                                        <th>Concepto</th>
+                                        <th>Categoría</th>
+                                        <th>Monto</th>
+                                        <th>Saldo acum.</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dt-flujo"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NO CONFORMIDADES -->
+            <div class="pg" id="pg-ncs">
+                <div class="ph">
+                    <div>
+                        <h2>No conformidades</h2>
+                        <p>NCPs, observaciones y acciones correctivas</p>
+                    </div><button class="btn btn-a" id="btn-nnc" onclick="openM('m-nc')">+ Nueva NC</button>
+                </div>
+                <div class="pb">
+                    <div class="card" style="padding:0">
+                        <div class="tw">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Obra</th>
+                                        <th>NC N°</th>
+                                        <th>Descripción</th>
+                                        <th>Tipo</th>
+                                        <th>Severidad</th>
+                                        <th>Responsable</th>
+                                        <th>Fecha</th>
+                                        <th>Acción correctiva</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dt-nc"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COMPRAS -->
+            <div class="pg" id="pg-compras">
+                <div class="ph">
+                    <div>
+                        <h2>Control de Compras vs Cubicación</h2>
+                        <p>Facturas ingresadas versus presupuestos aprobados</p>
+                    </div><button class="btn btn-a" id="btn-nfac" onclick="openM('m-factura')">+ Ingresar
+                        compra</button>
+                </div>
+                <div class="pb">
+                    <div class="card" style="padding:0">
+                        <div class="tw">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Obra</th>
+                                        <th>Fecha</th>
+                                        <th>Partida</th>
+                                        <th>Proveedor</th>
+                                        <th>Documento</th>
+                                        <th>Cantidad Comprada</th>
+                                        <th>Monto</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dt-compras"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ALERTAS -->
+            <div class="pg" id="pg-alertas">
+                <div class="ph">
+                    <div>
+                        <h2>Centro de alertas</h2>
+                        <p>Situaciones que requieren atención</p>
+                    </div>
+                </div>
+                <div class="pb" id="alertas-body"></div>
+            </div>
+
+            <!-- USUARIOS -->
+            <div class="pg" id="pg-usuarios">
+                <div class="ph">
+                    <div>
+                        <h2>Gestión de usuarios</h2>
+                        <p>Control de accesos, roles y permisos</p>
+                    </div><button class="btn btn-a" onclick="openM('m-usr')">+ Nuevo usuario</button>
+                </div>
+                <div class="pb">
+                    <div class="card" style="padding:0">
+                        <div class="tw">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Usuario</th>
+                                        <th>Nombre</th>
+                                        <th>Rol</th>
+                                        <th>Permisos</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dt-usr"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /main -->
+    </div><!-- /app -->
+
+    <!-- DETALLE OBRA -->
+    <div id="det">
+        <div class="dh">
+            <button class="btn btn-s btn-sm" onclick="closeDet()">← Volver</button>
+            <div style="flex:1">
+                <div style="font-size:15px;font-weight:800" id="det-title"></div>
+                <div style="font-size:11px;color:var(--text2)" id="det-meta"></div>
+            </div>
+            <div id="det-badge"></div>
+        </div>
+        <div class="dt">
+            <button class="tb active" onclick="sTab('res')">Resumen</button>
+            <button class="tb" onclick="sTab('pres')">Presupuesto</button>
+            <button class="tb" onclick="sTab('mdet')">Materiales</button>
+            <button class="tb" onclick="sTab('cdet')">Cotizaciones</button>
+            <button class="tb" onclick="sTab('sdet')">Subcontratos</button>
+            <button class="tb" onclick="sTab('hdet')">Hitos / Gantt</button>
+            <button class="tb" onclick="sTab('epdet')">Estados de pago</button>
+            <button class="tb" onclick="sTab('ncdet')">No conformidades</button>
+            <button class="tb" onclick="sTab('ctrldet')">Control Compras</button>
+        </div>
+        <div class="tp active" id="tp-res"></div>
+        <div class="tp" id="tp-pres"></div>
+        <div class="tp" id="tp-mdet"></div>
+        <div class="tp" id="tp-cdet"></div>
+        <div class="tp" id="tp-sdet"></div>
+        <div class="tp" id="tp-hdet"></div>
+        <div class="tp" id="tp-epdet"></div>
+        <div class="tp" id="tp-ncdet"></div>
+        <div class="tp" id="tp-ctrldet"></div>
+    </div>
+
+    <!-- MODALES -->
+    <div class="mo" id="m-obra">
+        <div class="md">
+            <div class="mh">
+                <h3>🏢 Nueva obra</h3><button class="mc" onclick="closeM('m-obra')">✕</button>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>NOMBRE *</label><input id="o-nom" placeholder="Torre Alameda 1200"></div>
+                <div class="ff"><label>TIPO</label><select id="o-tipo">
+                        <option>Edificio residencial</option>
+                        <option>Edificio oficinas</option>
+                        <option>Casa</option>
+                        <option>Industria</option>
+                        <option>Infraestructura</option>
+                        <option>Remodelación</option>
+                    </select></div>
+            </div>
+            <div class="ff"><label>DIRECCIÓN</label><input id="o-dir" placeholder="Av. Principal 1234, Santiago">
+            </div>
+            <div class="fr">
+                <div class="ff"><label>MANDANTE / CLIENTE</label><input id="o-cli" placeholder="Nombre del cliente">
+                </div>
+                <div class="ff"><label>ITO / INSPECTOR</label><input id="o-ito" placeholder="Nombre inspector técnico">
+                </div>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>FECHA INICIO</label><input type="date" id="o-ini"></div>
+                <div class="ff"><label>FECHA TÉRMINO EST.</label><input type="date" id="o-fin"></div>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>PRESUPUESTO TOTAL (CLP) *</label><input type="number" id="o-pres"
+                        placeholder="0"></div>
+                <div class="ff"><label>SUPERFICIE (m²)</label><input type="number" id="o-sup" placeholder="0"></div>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>RESPONSABLE</label><input id="o-resp" placeholder="Nombre jefe de obra">
+                </div>
+                <div class="ff"><label>AVANCE ACTUAL (%)</label><input type="number" id="o-av" min="0" max="100"
+                        value="0"></div>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>ESTADO</label><select id="o-est">
+                        <option>Licitación</option>
+                        <option>Activa</option>
+                        <option>Pausada</option>
+                        <option>Terminada</option>
+                    </select></div>
+                <div class="ff"><label>N° CONTRATO</label><input id="o-ct" placeholder="CT-2024-001"></div>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>GASTOS GENERALES (%)</label><input type="number" id="o-gg" value="15" step="0.1">
+                </div>
+                <div class="ff"><label>UTILIDADES (%)</label><input type="number" id="o-util" value="10" step="0.1">
+                </div>
+            </div>
+            <div id="lic-fields"
+                style="background:var(--bg3);padding:10px;border-radius:var(--r2);margin-bottom:10px;border:1px solid var(--border)">
+                <h4 style="margin-bottom:10px;font-size:12px;color:var(--text)">Datos exclusivos de Licitación</h4>
+                <div class="fr">
+                    <div class="ff"><label>ENTREGA OFERTA ECONÓMICA</label><input type="date" id="o-foferta"></div>
+                    <div class="ff"><label>ESTADO COTIZACIÓN</label><select id="o-estesp">
+                            <option value="">No aplica / Sin iniciar</option>
+                            <option value="Pendiente enviar">Pendiente enviar a cotizar</option>
+                            <option value="Enviado a cotizar">Enviado a cotizar</option>
+                            <option value="Presupuestos recibidos">Presupuestos recibidos</option>
+                        </select></div>
+                </div>
+                <div class="ff" style="margin-top:10px">
+                    <label>ESPECIALIDADES A COTIZAR</label>
+                    <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:12px;align-items:center">
+                        <label style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox"
+                                value="Clima" class="o-esp-chk"> Clima</label>
+                        <label style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox"
+                                value="Eléctrico" class="o-esp-chk"> Eléctrico</label>
+                        <label style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox"
+                                value="Red C. Incendio" class="o-esp-chk"> Red C. Incendio</label>
+                        <input type="text" id="o-esp-other" placeholder="Otra especialidad..."
+                            style="width:150px;padding:4px 8px;font-size:11px;border-radius:var(--r2);border:1px solid var(--border);background:var(--bg)">
+                    </div>
+                </div>
+            </div>
+            <div class="ff"><label>DESCRIPCIÓN</label><textarea id="o-desc"
+                    placeholder="Descripción general del proyecto..."></textarea></div>
+            <div class="ma"><button class="btn btn-s" onclick="closeM('m-obra')">Cancelar</button><button
+                    class="btn btn-a" onclick="saveObra()">Guardar obra</button></div>
+        </div>
+    </div>
+
+    <div class="mo" id="m-mat">
+        <div class="md">
+            <div class="mh">
+                <h3>📦 Registrar material</h3><button class="mc" onclick="closeM('m-mat')">✕</button>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>OBRA *</label><select id="mat-o"></select></div>
+                <div class="ff"><label>MATERIAL *</label><input id="mat-n" placeholder="Cemento Portland 42,5N">
+                </div>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>CATEGORÍA</label><select id="mat-c">
+                        <option>Áridos y hormigón</option>
+                        <option>Acero y fierro</option>
+                        <option>Moldaje</option>
+                        <option>Instalaciones</option>
+                        <option>Terminaciones</option>
+                        <option>Equipos</option>
+                        <option>Otros</option>
+                    </select></div>
+                <div class="ff"><label>UNIDAD</label><select id="mat-u">
+                        <option>kg</option>
+                        <option>ton</option>
+                        <option>m3</option>
+                        <option>m2</option>
+                        <option>ml</option>
+                        <option>unidad</option>
+                        <option>saco</option>
+                        <option>litro</option>
+                        <option>global</option>
+                    </select></div>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>CANT. PRESUPUESTADA *</label><input type="number" id="mat-cp" value="0">
+                </div>
+                <div class="ff"><label>CANT. REAL USADA</label><input type="number" id="mat-cr" value="0"></div>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>PRECIO UNITARIO (CLP) *</label><input type="number" id="mat-p" value="0">
+                </div>
+                <div class="ff"><label>STOCK DISPONIBLE</label><input type="number" id="mat-s" value="0"></div>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>PROVEEDOR</label><input id="mat-prov" placeholder="Nombre proveedor"></div>
+                <div class="ff"><label>N° OC / GUÍA</label><input id="mat-oc" placeholder="OC-2024-001"></div>
+            </div>
+            <div class="ma"><button class="btn btn-s" onclick="closeM('m-mat')">Cancelar</button><button
+                    class="btn btn-a" onclick="saveMat()">Registrar</button></div>
+        </div>
+    </div>
+
+    <div class="mo" id="m-cot">
+        <div class="md">
+            <div class="mh">
+                <h3>📋 Nueva cotización</h3><button class="mc" onclick="closeM('m-cot')">✕</button>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>OBRA *</label><select id="cot-o"></select></div>
+                <div class="ff"><label>ÍTEM COTIZADO *</label><input id="cot-it" placeholder="Fierro A630 ø12mm">
+                </div>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>PROVEEDOR *</label><input id="cot-prov" placeholder="Nombre empresa"></div>
+                <div class="ff"><label>MONTO TOTAL (CLP) *</label><input type="number" id="cot-m" value="0"></div>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>FECHA</label><input type="date" id="cot-f"></div>
+                <div class="ff"><label>DÍAS DE VALIDEZ</label><input type="number" id="cot-v" value="30"></div>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>FORMA DE PAGO</label><select id="cot-fp">
+                        <option>Contado</option>
+                        <option>30 días</option>
+                        <option>60 días</option>
+                        <option>50/50</option>
+                        <option>Contra entrega</option>
+                    </select></div>
+                <div class="ff"><label>ESTADO</label><select id="cot-est">
+                        <option>Pendiente</option>
+                        <option>Aprobada</option>
+                        <option>Rechazada</option>
+                    </select></div>
+            </div>
+            <div class="ff"><label>NOTAS / CONDICIONES</label><textarea id="cot-n"
+                    placeholder="Plazo entrega, garantías, observaciones..."></textarea></div>
+            <div class="ma"><button class="btn btn-s" onclick="closeM('m-cot')">Cancelar</button><button
+                    class="btn btn-a" onclick="saveCot()">Guardar</button></div>
+        </div>
+    </div>
+
+    <div class="mo" id="m-sub">
+        <div class="md">
+            <div class="mh">
+                <h3>👷 Nuevo subcontrato</h3><button class="mc" onclick="closeM('m-sub')">✕</button>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>OBRA *</label><select id="sub-o"></select></div>
+                <div class="ff"><label>EMPRESA / PERSONA *</label><input id="sub-e" placeholder="Razón social o nombre">
+                </div>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>RUT</label><input id="sub-rut" placeholder="76.543.210-K"></div>
+                <div class="ff"><label>ESPECIALIDAD</label><select id="sub-esp">
+                        <option>Estructura</option>
+                        <option>Hormigón armado</option>
+                        <option>Gasfitería</option>
+                        <option>Electricidad</option>
+                        <option>HVAC / climatización</option>
+                        <option>Terminaciones</option>
+                        <option>Pintura</option>
+                        <option>Ascensores</option>
+                        <option>Vidriería</option>
+                        <option>Paisajismo</option>
+                        <option>Otros</option>
+                    </select></div>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>MONTO CONTRATO (CLP) *</label><input type="number" id="sub-m" value="0">
+                </div>
+                <div class="ff"><label>% RETENCIÓN</label><input type="number" id="sub-ret" value="5" min="0" max="20">
+                </div>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>MONTO PAGADO (CLP)</label><input type="number" id="sub-pag" value="0"></div>
+                <div class="ff"><label>AVANCE REAL (%)</label><input type="number" id="sub-av" value="0" min="0"
+                        max="100"></div>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>CONTACTO</label><input id="sub-ct" placeholder="Nombre y teléfono"></div>
+                <div class="ff"><label>ESTADO</label><select id="sub-est">
+                        <option>Activo</option>
+                        <option>Pausado</option>
+                        <option>Finalizado</option>
+                    </select></div>
+            </div>
+            <div class="ma"><button class="btn btn-s" onclick="closeM('m-sub')">Cancelar</button><button
+                    class="btn btn-a" onclick="saveSub()">Guardar</button></div>
+        </div>
+    </div>
+
+    <div class="mo" id="m-hito">
+        <div class="md">
+            <div class="mh">
+                <h3>📅 Nuevo hito / fase</h3><button class="mc" onclick="closeM('m-hito')">✕</button>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>OBRA *</label><select id="hit-o"></select></div>
+                <div class="ff"><label>NOMBRE DEL HITO *</label><input id="hit-n" placeholder="Fundaciones terminadas">
+                </div>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>FECHA INICIO PLAN.</label><input type="date" id="hit-fi"></div>
+                <div class="ff"><label>FECHA TÉRMINO PLAN.</label><input type="date" id="hit-ff"></div>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>FECHA REAL</label><input type="date" id="hit-fr"></div>
+                <div class="ff"><label>AVANCE (%)</label><input type="number" id="hit-av" value="0" min="0" max="100">
+                </div>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>ESTADO</label><select id="hit-est">
+                        <option>Pendiente</option>
+                        <option>En curso</option>
+                        <option>Completado</option>
+                        <option>Atrasado</option>
+                    </select></div>
+                <div class="ff"><label>RESPONSABLE</label><input id="hit-r" placeholder="Nombre responsable"></div>
+            </div>
+            <div class="ff"><label>NOTAS</label><textarea id="hit-no"
+                    placeholder="Observaciones del hito..."></textarea></div>
+            <div class="ma"><button class="btn btn-s" onclick="closeM('m-hito')">Cancelar</button><button
+                    class="btn btn-a" onclick="saveHito()">Guardar</button></div>
+        </div>
+    </div>
+
+    <div class="mo" id="m-ep">
+        <div class="md">
+            <div class="mh">
+                <h3>💰 Nuevo estado de pago</h3><button class="mc" onclick="closeM('m-ep')">✕</button>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>OBRA *</label><select id="ep-o"></select></div>
+                <div class="ff"><label>EPO N°</label><input id="ep-n" placeholder="EPO-001"></div>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>DESCRIPCIÓN *</label><input id="ep-d" placeholder="Avance estructura pisos 1-4">
+                </div>
+                <div class="ff"><label>MONTO BRUTO (CLP) *</label><input type="number" id="ep-m" value="0"></div>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>% RETENCIÓN</label><input type="number" id="ep-ret" value="5"></div>
+                <div class="ff"><label>ESTADO</label><select id="ep-est">
+                        <option>Emitido</option>
+                        <option>En revisión</option>
+                        <option>Aprobado</option>
+                        <option>Pagado</option>
+                        <option>Rechazado</option>
+                    </select></div>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>FECHA EMISIÓN</label><input type="date" id="ep-fe"></div>
+                <div class="ff"><label>FECHA PAGO EST.</label><input type="date" id="ep-fp"></div>
+            </div>
+            <div class="ma"><button class="btn btn-s" onclick="closeM('m-ep')">Cancelar</button><button
+                    class="btn btn-a" onclick="saveEP()">Guardar</button></div>
+        </div>
+    </div>
+
+    <div class="mo" id="m-flujo">
+        <div class="md">
+            <div class="mh">
+                <h3>📈 Registrar movimiento de caja</h3><button class="mc" onclick="closeM('m-flujo')">✕</button>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>OBRA *</label><select id="fl-o"></select></div>
+                <div class="ff"><label>TIPO</label><select id="fl-t">
+                        <option value="ingreso">Ingreso</option>
+                        <option value="egreso">Egreso</option>
+                    </select></div>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>CONCEPTO *</label><input id="fl-c" placeholder="Pago EPO-003 cliente"></div>
+                <div class="ff"><label>MONTO (CLP) *</label><input type="number" id="fl-m" value="0"></div>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>FECHA</label><input type="date" id="fl-f"></div>
+                <div class="ff"><label>CATEGORÍA</label><select id="fl-cat">
+                        <option>Estado de pago</option>
+                        <option>Proveedor material</option>
+                        <option>Subcontrato</option>
+                        <option>Remuneraciones</option>
+                        <option>Equipos / arriendo</option>
+                        <option>Gastos generales</option>
+                        <option>Otro</option>
+                    </select></div>
+            </div>
+            <div class="ma"><button class="btn btn-s" onclick="closeM('m-flujo')">Cancelar</button><button
+                    class="btn btn-a" onclick="saveFlujo()">Registrar</button></div>
+        </div>
+    </div>
+
+    <div class="mo" id="m-nc">
+        <div class="md">
+            <div class="mh">
+                <h3>⚠️ Nueva no conformidad</h3><button class="mc" onclick="closeM('m-nc')">✕</button>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>OBRA *</label><select id="nc-o"></select></div>
+                <div class="ff"><label>NC N°</label><input id="nc-n" placeholder="NC-001"></div>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>TIPO</label><select id="nc-t">
+                        <option>Calidad materiales</option>
+                        <option>Procedimiento</option>
+                        <option>Documentación</option>
+                        <option>Seguridad</option>
+                        <option>Subcontrato</option>
+                        <option>Otro</option>
+                    </select></div>
+                <div class="ff"><label>SEVERIDAD</label><select id="nc-sev">
+                        <option>Menor</option>
+                        <option>Mayor</option>
+                        <option>Crítica</option>
+                    </select></div>
+            </div>
+            <div class="ff"><label>DESCRIPCIÓN *</label><textarea id="nc-d"
+                    placeholder="Descripción de la no conformidad..."></textarea></div>
+            <div class="fr">
+                <div class="ff"><label>RESPONSABLE CIERRE</label><input id="nc-r" placeholder="Nombre responsable">
+                </div>
+                <div class="ff"><label>FECHA CIERRE EST.</label><input type="date" id="nc-f"></div>
+            </div>
+            <div class="ff"><label>ACCIÓN CORRECTIVA</label><textarea id="nc-ac"
+                    placeholder="Medidas correctivas propuestas..."></textarea></div>
+            <div class="ma"><button class="btn btn-s" onclick="closeM('m-nc')">Cancelar</button><button
+                    class="btn btn-a" onclick="saveNC()">Registrar</button></div>
+        </div>
+    </div>
+
+    <div class="mo" id="m-factura">
+        <div class="md">
+            <div class="mh">
+                <h3>🧾 Registrar Compra (Factura/Boleta)</h3><button class="mc" onclick="closeM('m-factura')">✕</button>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>OBRA *</label><select id="fac-o" onchange="updFacPartidas()"></select></div>
+                <div class="ff"><label>PARTIDA *</label><select id="fac-p"></select></div>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>PROVEEDOR *</label><input id="fac-prov" placeholder="Nombre empresa o proveedor">
+                </div>
+                <div class="ff"><label>N° DOCUMENTO *</label><input id="fac-doc" placeholder="Factura N° o Boleta N°">
+                </div>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>FECHA *</label><input type="date" id="fac-f"></div>
+                <div class="ff"><label>CANTIDAD COMPRADA *</label><input type="number" id="fac-cant" value="1"
+                        step="0.01"></div>
+            </div>
+            <div class="ff"><label>MONTO TOTAL (CLP) *</label><input type="number" id="fac-monto" value="0"></div>
+            <div class="ma"><button class="btn btn-s" onclick="closeM('m-factura')">Cancelar</button><button
+                    class="btn btn-a" onclick="saveFactura()">Registrar</button></div>
+        </div>
+    </div>
+
+    <div class="mo" id="m-partida">
+        <div class="md">
+            <div class="mh">
+                <h3>➕ Nueva partida (Presupuesto)</h3><button class="mc" onclick="closeM('m-partida')">✕</button>
+            </div>
+            <div class="ff"><label>ÍTEM / DESCRIPCIÓN *</label><input id="part-item"
+                    placeholder="Ej. Trazado y niveles"></div>
+            <div class="fr">
+                <div class="ff"><label>UNIDAD</label><input id="part-u" placeholder="m2, m3, GL, un, etc."></div>
+                <div class="ff"><label>CANTIDAD *</label><input type="number" id="part-cant" value="1" step="0.01">
+                </div>
+            </div>
+            <div class="ff"><label>PRECIO UNITARIO (CLP) *</label><input type="number" id="part-pu" value="0"></div>
+            <div class="ma"><button class="btn btn-s" onclick="closeM('m-partida')">Cancelar</button><button
+                    class="btn btn-a" onclick="savePartida()">Guardar</button></div>
+        </div>
+    </div>
+
+    <div class="mo" id="m-usr">
+        <div class="md">
+            <div class="mh">
+                <h3>👤 Nuevo usuario</h3><button class="mc" onclick="closeM('m-usr')">✕</button>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>USUARIO *</label><input id="u-log" placeholder="nombre.apellido"></div>
+                <div class="ff"><label>CONTRASEÑA *</label><input type="password" id="u-pass"
+                        placeholder="mínimo 6 caracteres"></div>
+            </div>
+            <div class="fr">
+                <div class="ff"><label>NOMBRE COMPLETO *</label><input id="u-nom" placeholder="Nombre y apellido">
+                </div>
+                <div class="ff"><label>ROL</label><select id="u-rol">
+                        <option value="admin">Administrador de obra</option>
+                        <option value="jefe">Jefe de obra</option>
+                        <option value="gerente">Gerente</option>
+                        <option value="visor">Solo lectura</option>
+                    </select></div>
+            </div>
+            <div class="ff">
+                <label>PERMISOS ESPECIALES</label>
+                <div style="display:flex; gap:15px; background:var(--bg3); padding:10px; border-radius:var(--r2); border:1px solid var(--border)">
+                    <label style="display:flex; align-items:center; gap:5px; cursor:pointer; font-size:11px">
+                        <input type="checkbox" id="u-p-w"> Escritura
+                    </label>
+                    <label style="display:flex; align-items:center; gap:5px; cursor:pointer; font-size:11px">
+                        <input type="checkbox" id="u-p-ap"> Aprobación
+                    </label>
+                    <label style="display:flex; align-items:center; gap:5px; cursor:pointer; font-size:11px">
+                        <input type="checkbox" id="u-p-u"> Usuarios
+                    </label>
+                </div>
+            </div>
+            <div class="ma"><button class="btn btn-s" onclick="closeM('m-usr')">Cancelar</button><button
+                    class="btn btn-a" onclick="saveUsr()">Crear usuario</button></div>
+        </div>
+    </div>
+
+    <script>
+        var CU = null, detId = null, cP = null, cA = null, cF = null;
+        var ROLES = { gerente: 'Gerente general', jefe: 'Jefe de obra', admin: 'Administrador de obra', visor: 'Solo lectura' };
+        var PERMS = { gerente: { w: true, ap: true, u: true }, jefe: { w: true, ap: true, u: false }, admin: { w: true, ap: false, u: false }, visor: { w: false, ap: false, u: false } };
+        var RCOL = { gerente: '#f0a500', jefe: '#4a8fef', admin: '#22c87a', visor: '#9ca3af' };
+        var UB = [{ login: 'Fsalinas', pass: 's4chile', nombre: 'Felipe Salinas', rol: 'gerente', init: 'FS' }, { login: 'jefe', pass: 'jefe2024', nombre: 'Jorge Sepúlveda', rol: 'jefe', init: 'JS' }, { login: 'admin', pass: 'admin2024', nombre: 'Ana Torres', rol: 'admin', init: 'AT' }, { login: 'visor', pass: 'visor2024', nombre: 'Luis Vega', rol: 'visor', init: 'LV' }];
+        var DB = {
+            obras: [
+                { id: 1, nom: 'Torre Alameda 1200', tipo: 'Edificio residencial', dir: 'Av. Alameda 1200, Santiago', cli: 'Inmobiliaria Los Andes', ito: 'Ing. Roberto Pizarro', ini: '2024-03-01', fin: '2025-09-30', pres: 2800000000, sup: 18000, resp: 'Jorge Sepúlveda', av: 62, est: 'Activa', ct: 'CT-2024-001', desc: 'Edificio 18 pisos, 120 departamentos, subterráneo 3 niveles.' },
+                { id: 2, nom: 'Condominio Los Álamos', tipo: 'Casa', dir: 'Camino Melipilla 5430, Maipú', cli: 'Particular', ito: 'Ing. Patricia Mora', ini: '2024-06-01', fin: '2025-12-31', pres: 980000000, sup: 4800, resp: 'Ana Torres', av: 38, est: 'Activa', ct: 'CT-2024-002', desc: '12 casas pareadas, 2 pisos, áreas comunes y piscina.' },
+                { id: 3, nom: 'Planta Industrial Quilicura', tipo: 'Industria', dir: 'Av. Industrial 3200, Quilicura', cli: 'Industrias Metálicas Ltda.', ito: 'Ing. Marco Silva', ini: '2023-11-01', fin: '2024-12-31', pres: 1540000000, sup: 8200, resp: 'Jorge Sepúlveda', av: 88, est: 'Activa', ct: 'CT-2023-005', desc: 'Galpón industrial 8.000m², oficinas y zona de carga.' },
+                { id: 4, nom: 'Remodelación Oficinas Vitacura', tipo: 'Remodelación', dir: 'Av. Vitacura 4000, Vitacura', cli: 'Banco Central Corp.', ito: 'Arq. Carmen Ruiz', ini: '2024-09-01', fin: '2025-03-31', pres: 320000000, sup: 1200, resp: 'Ana Torres', av: 25, est: 'Pausada', ct: 'CT-2024-003', desc: 'Remodelación 4 pisos oficinas corporativas.' },
+                { id: 5, nom: 'Hospital Módulo Urgencia', tipo: 'Infraestructura', dir: 'Av. La Florida 3800', cli: 'Servicio de Salud Metropolitano', ito: 'Ing. Diego Herrera', ini: '2024-01-15', fin: '2025-06-30', pres: 4200000000, sup: 2400, resp: 'Jorge Sepúlveda', av: 45, est: 'Activa', ct: 'CT-2024-004', desc: 'Módulo urgencias 2.400m², tecnología hospitalaria.' },
+                { id: 6, nom: 'Edificio Providencia 820', tipo: 'Edificio oficinas', dir: 'Providencia 820, Providencia', cli: 'Grupo Inmobiliario Sur', ito: 'Ing. Felipe Castro', ini: '2023-08-01', fin: '2024-09-30', pres: 1100000000, sup: 6500, resp: 'Ana Torres', av: 100, est: 'Terminada', ct: 'CT-2023-003', desc: 'Edificio oficinas 12 pisos. Terminado y entregado.' },
+            ],
+            mats: [
+                { id: 1, oId: 1, nom: 'Cemento Portland 42,5N', cat: 'Áridos y hormigón', u: 'saco', cp: 8000, cr: 5200, p: 8500, stk: 450, prov: 'Melón S.A.', oc: 'OC-2024-001' },
+                { id: 2, oId: 1, nom: 'Fierro ø12mm A630-420H', cat: 'Acero y fierro', u: 'kg', cp: 95000, cr: 62000, p: 920, stk: 8200, prov: 'Gerdau Chile', oc: 'OC-2024-002' },
+                { id: 3, oId: 1, nom: 'Hormigón premezclado H-30', cat: 'Áridos y hormigón', u: 'm3', cp: 3200, cr: 2100, p: 78000, stk: 0, prov: 'Hormigones del Sur', oc: 'OC-2024-003' },
+                { id: 4, oId: 2, nom: 'Ladrillo fiscal 14x14x28', cat: 'Áridos y hormigón', u: 'unidad', cp: 45000, cr: 18000, p: 180, stk: 6000, prov: 'Ladrillos Ñuñoa', oc: 'OC-2024-010' },
+                { id: 5, oId: 2, nom: 'Estructura metálica cubierta', cat: 'Acero y fierro', u: 'kg', cp: 12000, cr: 0, p: 1100, stk: 0, prov: 'Aceros AZA', oc: '' },
+                { id: 6, oId: 3, nom: 'Hormigón H-25', cat: 'Áridos y hormigón', u: 'm3', cp: 5800, cr: 5400, p: 72000, stk: 0, prov: 'Hormigones del Sur', oc: 'OC-2023-020' },
+                { id: 7, oId: 3, nom: 'Cubierta metaldeck calibre 24', cat: 'Terminaciones', u: 'm2', cp: 8200, cr: 7900, p: 18500, stk: 200, prov: 'Techos Pro', oc: 'OC-2023-021' },
+                { id: 8, oId: 5, nom: 'Cerámica piso 30x30 hospital', cat: 'Terminaciones', u: 'm2', cp: 2400, cr: 800, p: 12000, stk: 600, prov: 'Porcelanas Chile', oc: 'OC-2024-030' },
+                { id: 9, oId: 1, nom: 'Moldaje fenólico 18mm', cat: 'Moldaje', u: 'm2', cp: 2500, cr: 2200, p: 28000, stk: 300, prov: 'Moldajes Sur', oc: 'OC-2024-004' },
+                { id: 10, oId: 5, nom: 'Cañería PVC 110mm', cat: 'Instalaciones', u: 'ml', cp: 1800, cr: 600, p: 3200, stk: 800, prov: 'Plásticos Chile', oc: 'OC-2024-031' },
+            ],
+            cots: [
+                { id: 1, oId: 1, item: 'Hormigón premezclado H-30 (500m3)', prov: 'Hormigones del Sur', m: 39000000, f: '2024-10-15', v: 30, fp: '30 días', est: 'Aprobada', aprobPor: 'Carlos Méndez', notas: 'Entrega 72hrs. Pago 30 días.' },
+                { id: 2, oId: 1, item: 'Hormigón premezclado H-30 (500m3)', prov: 'Premix Chile', m: 41500000, f: '2024-10-15', v: 30, fp: 'Contado', est: 'Rechazada', aprobPor: '', notas: 'Precio más alto.' },
+                { id: 3, oId: 2, item: 'Estructura metálica cubierta', prov: 'Aceros AZA', m: 13200000, f: '2024-11-02', v: 60, fp: '50/50', est: 'Pendiente', aprobPor: '', notas: 'Pendiente aprobación gerencia.' },
+                { id: 4, oId: 3, item: 'Pintura industrial epóxica 5000m2', prov: 'Sherwin-Williams', m: 8750000, f: '2024-11-20', v: 30, fp: '30 días', est: 'Aprobada', aprobPor: 'Jorge Sepúlveda', notas: 'Incluye mano de obra.' },
+                { id: 5, oId: 5, item: 'Equipamiento médico HVAC', prov: 'Carrier Chile', m: 85000000, f: '2024-10-28', v: 90, fp: '60 días', est: 'Pendiente', aprobPor: '', notas: 'Requiere visita técnica previa.' },
+                { id: 6, oId: 4, item: 'Sistema de climatización oficinas', prov: 'York Chile', m: 22000000, f: '2024-11-10', v: 45, fp: '30 días', est: 'Pendiente', aprobPor: '', notas: 'Incluye mantención 1 año.' },
+            ],
+            subs: [
+                { id: 1, oId: 1, emp: 'Constructora Hormigón Sur Ltda.', rut: '76.321.456-8', esp: 'Hormigón armado', m: 320000000, ret: 5, pag: 198000000, av: 62, est: 'Activo', ct: 'Pedro Rojas +56911223344' },
+                { id: 2, oId: 1, emp: 'Elec. Moreira y Cía.', rut: '76.543.210-K', esp: 'Electricidad', m: 95000000, ret: 5, pag: 42000000, av: 44, est: 'Activo', ct: 'Luis Moreira +56922334455' },
+                { id: 3, oId: 2, emp: 'Gasfitería Rojas Hnos.', rut: '12.345.678-9', esp: 'Gasfitería', m: 28000000, ret: 5, pag: 8000000, av: 29, est: 'Activo', ct: 'Carlos Rojas +56933445566' },
+                { id: 4, oId: 3, emp: 'Pintura Industrial SAC', rut: '76.789.012-3', esp: 'Pintura', m: 18000000, ret: 5, pag: 18000000, av: 100, est: 'Finalizado', ct: 'Ana García +56944556677' },
+                { id: 5, oId: 5, emp: 'HVAC Técnicos Asociados', rut: '76.111.222-4', esp: 'HVAC / climatización', m: 180000000, ret: 5, pag: 54000000, av: 30, est: 'Activo', ct: 'Diego Vidal +56955667788' },
+                { id: 6, oId: 1, emp: 'Ascensores Schindler', rut: '89.001.234-5', esp: 'Ascensores', m: 145000000, ret: 5, pag: 0, av: 0, est: 'Activo', ct: 'Sergio Bravo +56966778899' },
+            ],
+            hitos: [
+                { id: 1, oId: 1, nom: 'Fundaciones', fi: '2024-03-15', ff: '2024-05-30', fr: '2024-06-10', av: 100, est: 'Completado', resp: 'Jorge S.', notas: 'Retraso 10 días por lluvia.' },
+                { id: 2, oId: 1, nom: 'Estructura pisos 1-6', fi: '2024-06-01', ff: '2024-08-31', fr: '2024-09-15', av: 100, est: 'Completado', resp: 'Jorge S.', notas: '' },
+                { id: 3, oId: 1, nom: 'Estructura pisos 7-12', fi: '2024-09-01', ff: '2024-11-30', fr: '', av: 70, est: 'En curso', resp: 'Jorge S.', notas: '' },
+                { id: 4, oId: 1, nom: 'Estructura pisos 13-18', fi: '2024-12-01', ff: '2025-02-28', fr: '', av: 0, est: 'Pendiente', resp: 'Jorge S.', notas: '' },
+                { id: 5, oId: 1, nom: 'Instalaciones y terminaciones', fi: '2025-03-01', ff: '2025-07-31', fr: '', av: 0, est: 'Pendiente', resp: 'Ana T.', notas: '' },
+                { id: 6, oId: 2, nom: 'Trazado y excavaciones', fi: '2024-06-15', ff: '2024-07-31', fr: '2024-08-05', av: 100, est: 'Completado', resp: 'Ana T.', notas: '' },
+                { id: 7, oId: 2, nom: 'Fundaciones casas 1-6', fi: '2024-08-01', ff: '2024-09-30', fr: '', av: 60, est: 'En curso', resp: 'Ana T.', notas: '' },
+                { id: 8, oId: 3, nom: 'Estructura galpón', fi: '2023-11-15', ff: '2024-04-30', fr: '2024-05-02', av: 100, est: 'Completado', resp: 'Jorge S.', notas: '' },
+                { id: 9, oId: 3, nom: 'Cubierta y cerramientos', fi: '2024-05-01', ff: '2024-08-31', fr: '2024-08-28', av: 100, est: 'Completado', resp: 'Jorge S.', notas: 'Terminado antes del plazo.' },
+                { id: 10, oId: 3, nom: 'Instalaciones y pintura', fi: '2024-09-01', ff: '2024-12-20', fr: '', av: 80, est: 'En curso', resp: 'Ana T.', notas: '' },
+                { id: 11, oId: 5, nom: 'Fundaciones módulo', fi: '2024-01-20', ff: '2024-05-31', fr: '2024-06-20', av: 100, est: 'Completado', resp: 'Jorge S.', notas: 'Retraso por condiciones del suelo.' },
+                { id: 12, oId: 5, nom: 'Estructura y cubierta', fi: '2024-07-01', ff: '2024-10-31', fr: '', av: 60, est: 'En curso', resp: 'Jorge S.', notas: '' },
+                { id: 13, oId: 5, nom: 'Instalaciones médicas', fi: '2024-11-01', ff: '2025-03-31', fr: '', av: 0, est: 'Pendiente', resp: 'Ing. Diego H.', notas: '' },
+            ],
+            eps: [
+                { id: 1, oId: 1, n: 'EPO-001', d: 'Avance fundaciones completas', m: 85000000, ret: 5, fe: '2024-06-15', fp: '2024-07-15', est: 'Pagado' },
+                { id: 2, oId: 1, n: 'EPO-002', d: 'Estructura pisos 1-6', m: 145000000, ret: 5, fe: '2024-09-20', fp: '2024-10-20', est: 'Pagado' },
+                { id: 3, oId: 1, n: 'EPO-003', d: 'Estructura pisos 7-12 (70%)', m: 96000000, ret: 5, fe: '2024-11-28', fp: '2024-12-28', est: 'Aprobado' },
+                { id: 4, oId: 2, n: 'EPO-001', d: 'Fundaciones casas 1-6', m: 28000000, ret: 5, fe: '2024-10-10', fp: '2024-11-10', est: 'En revisión' },
+                { id: 5, oId: 3, n: 'EPO-004', d: 'Instalaciones y pintura (80%)', m: 62000000, ret: 5, fe: '2024-11-25', fp: '2024-12-25', est: 'Emitido' },
+                { id: 6, oId: 5, n: 'EPO-002', d: 'Estructura y cubierta (60%)', m: 118000000, ret: 5, fe: '2024-11-15', fp: '2024-12-15', est: 'En revisión' },
+            ],
+            flujo: [
+                { id: 1, oId: 1, tipo: 'ingreso', c: 'Pago EPO-001 cliente', m: 80750000, f: '2024-07-20', cat: 'Estado de pago' },
+                { id: 2, oId: 1, tipo: 'egreso', c: 'Pago subcontrato hormigón', m: 55000000, f: '2024-07-25', cat: 'Subcontrato' },
+                { id: 3, oId: 1, tipo: 'ingreso', c: 'Pago EPO-002 cliente', m: 137750000, f: '2024-10-25', cat: 'Estado de pago' },
+                { id: 4, oId: 1, tipo: 'egreso', c: 'Compra fierro Gerdau', m: 42000000, f: '2024-10-30', cat: 'Proveedor material' },
+                { id: 5, oId: 3, tipo: 'ingreso', c: 'Pago EPO-003 cliente', m: 58900000, f: '2024-10-05', cat: 'Estado de pago' },
+                { id: 6, oId: 3, tipo: 'egreso', c: 'Pago pintura industrial', m: 18000000, f: '2024-11-28', cat: 'Subcontrato' },
+                { id: 7, oId: 2, tipo: 'egreso', c: 'Compra ladrillo fiscal', m: 8100000, f: '2024-09-15', cat: 'Proveedor material' },
+                { id: 8, oId: 5, tipo: 'egreso', c: 'Pago HVAC parcial', m: 54000000, f: '2024-11-10', cat: 'Subcontrato' },
+            ],
+            ncs: [
+                { id: 1, oId: 1, n: 'NC-001', d: 'Hormigón con exceso de agua en piso 4', t: 'Calidad materiales', sev: 'Mayor', resp: 'Jorge S.', f: '2024-09-20', ac: 'Demolición y relleno. Control dosificación mejorado.', est: 'Cerrada' },
+                { id: 2, oId: 3, n: 'NC-001', d: 'Pintura sin imprimación en área bodega', t: 'Procedimiento', sev: 'Menor', resp: 'Ana T.', f: '2024-11-22', ac: 'Relijar, imprimación y repintar toda el área.', est: 'Abierta' },
+                { id: 3, oId: 5, n: 'NC-001', d: 'Planos desactualizados en subcontratista HVAC', t: 'Documentación', sev: 'Mayor', resp: 'Ing. Diego H.', f: '2024-10-30', ac: 'Actualización de planos en sistema documental.', est: 'En proceso' },
+            ],
+            facturas: [
+                { id: 1, oId: 1, pId: 2, prov: 'Maquinarias Chile', doc: 'Factura 8812', f: '2024-11-15', cant: 400, m: 4800000 }
+            ],
+            partidas: [
+                { id: 1, oId: 1, item: 'Trazado y niveles', u: 'GL', cant: 1, pu: 1500000 },
+                { id: 2, oId: 1, item: 'Excavaciones', u: 'm3', cant: 450, pu: 12000 },
+                { id: 3, oId: 1, item: 'Hormigón fundaciones', u: 'm3', cant: 120, pu: 180000 }
+            ],
+            xusers: [],
+            ids: { o: 7, m: 11, c: 7, s: 7, h: 14, ep: 7, fl: 9, nc: 4, fac: 2, part: 4 }
+        };
+
+        // HELPERS
+        function clp(n) { return new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 }).format(n); }
+        function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
+        function td() { return new Date().toISOString().split('T')[0]; }
+        function gasto(oId) { return DB.mats.filter(m => m.oId === oId).reduce(function (s, m) { return s + m.cr * m.p; }, 0); }
+        function vari(pr, re) { var v = re - pr, p = pr ? Math.round(v / pr * 100) : 0; return { v: v, p: p }; }
+        function getPresTotal(o) {
+            var parts = (DB.partidas || []).filter(function(p) { return p.oId === o.id; });
+            var subtotal = parts.reduce(function(s, p) { return s + (p.cant * p.pu); }, 0);
+            var ogg = o.gg !== undefined ? o.gg : 15;
+            var outil = o.util !== undefined ? o.util : 10;
+            var gg = Math.round(subtotal * (ogg / 100));
+            var util = Math.round(subtotal * (outil / 100));
+            var totalNeto = subtotal + gg + util;
+            // Si no hay partidas aún, usamos el valor inicial de la obra como referencia
+            return totalNeto > 0 ? totalNeto : (o.pres || 0);
+        }
+        function bc(e) { var m = { Licitación: 'b-p', Activa: 'b-g', Activo: 'b-g', Completado: 'b-g', Aprobada: 'b-g', Aprobado: 'b-g', Pagado: 'b-g', Cerrada: 'b-g', Terminada: 'b-b', Finalizado: 'b-b', Pausada: 'b-y', Pausado: 'b-y', Pendiente: 'b-gray', 'En revisión': 'b-y', 'En proceso': 'b-y', 'En curso': 'b-b', Emitido: 'b-t', Rechazada: 'b-r', Rechazado: 'b-r', Abierta: 'b-r', Atrasado: 'b-r', Leve: 'b-g', Moderada: 'b-y', Grave: 'b-r', Fatal: 'b-r', Menor: 'b-g', Mayor: 'b-y', 'Crítica': 'b-r' }; return '<span class="b ' + (m[e] || 'b-gray') + '">' + e + '</span>'; }
+        function sem(av, pr, re) { if (re > pr * 1.15) return '#f05252'; if (av >= 80) return '#22c87a'; if (av < 30) return '#f97316'; return '#f0a500'; }
+        function hasP(p) {
+            if (!CU) return false;
+            // Priorizar permiso individual si existe, si no, usar el del rol
+            if (CU.perms && CU.perms[p] !== undefined) return CU.perms[p];
+            return PERMS[CU.rol] ? PERMS[CU.rol][p] : false;
+        }
+        function cw() { return hasP('w'); }
+        function cap() { return hasP('ap'); }
+
+        // AUTH
+        function doLogin() {
+            var u = document.getElementById('lu').value.trim(), p = document.getElementById('lp').value;
+            var all = UB.concat(DB.xusers);
+            var usr = null; for (var i = 0; i < all.length; i++) { if (all[i].login === u && all[i].pass === p) { usr = all[i]; break; } }
+            if (!usr) { document.getElementById('lerr').style.display = 'block'; return; }
+            CU = usr;
+            document.getElementById('lerr').style.display = 'none';
+            document.getElementById('login').style.display = 'none';
+            document.getElementById('app').style.display = 'flex';
+            setupUI(); renderDash();
+        }
+        function doLogout() { CU = null; document.getElementById('app').style.display = 'none'; document.getElementById('login').style.display = 'flex'; document.getElementById('lu').value = ''; document.getElementById('lp').value = ''; }
+        function setupUI() {
+            document.getElementById('sbname').textContent = CU.nombre;
+            document.getElementById('sbrole').textContent = ROLES[CU.rol];
+            document.getElementById('sbav').textContent = CU.init || CU.nombre.slice(0, 2).toUpperCase();
+            document.getElementById('sbav').style.background = RCOL[CU.rol] || '#f0a500';
+            document.getElementById('dash-fecha').textContent = new Date().toLocaleDateString('es-CL', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('nav-usr').style.display = hasP('u') ? 'flex' : 'none';
+            if (!cw()) { ['btn-no', 'btn-nm', 'btn-nc', 'btn-ns', 'btn-nh', 'btn-nep', 'btn-nfl', 'btn-nnc', 'btn-ni'].forEach(function (id) { var e = document.getElementById(id); if (e) e.style.display = 'none'; }); }
+            popSels();
+        }
+
+        // NAV
+        function go(pg) {
+            document.querySelectorAll('.pg').forEach(function (p) { p.classList.remove('active'); });
+            document.querySelectorAll('.ni').forEach(function (n) { n.classList.remove('active'); });
+            document.getElementById('pg-' + pg).classList.add('active');
+            document.querySelectorAll('.ni').forEach(function (n) { if (n.getAttribute('onclick') && n.getAttribute('onclick').indexOf("'" + pg + "'") > -1) n.classList.add('active'); });
+            var r = { dashboard: renderDash, obras: renderObras, materiales: renderMats, cotizaciones: renderCots, subcontratos: renderSubs, hitos: renderHitos, ep: renderEP, flujo: renderFlujo, ncs: renderNC, compras: renderCompras, alertas: renderAlertas, usuarios: renderUsers };
+            if (r[pg]) r[pg]();
+        }
+
+        // DASHBOARD
+        function renderDash() {
+            var obras = DB.obras, act = obras.filter(function (o) { return o.est === 'Activa'; });
+            var tP = obras.reduce(function (s, o) { return s + getPresTotal(o); }, 0), tR = obras.reduce(function (s, o) { return s + gasto(o.id); }, 0);
+            var pc = DB.cots.filter(function (c) { return c.est === 'Pendiente'; }).length;
+            var ss = DB.mats.filter(function (m) { return m.stk <= 0; }).length;
+            var tS = DB.subs.reduce(function (s, x) { return s + x.m; }, 0);
+            var avP = act.length ? Math.round(act.reduce(function (s, o) { return s + o.av; }, 0) / act.length) : 0;
+            document.getElementById('nc-obras').textContent = act.length;
+            document.getElementById('nc-alertas').textContent = pc + ss;
+            document.getElementById('dash-stats').innerHTML =
+                '<div class="sc a"><div class="sl">Obras activas</div><div class="sv">' + act.length + '<span style="font-size:13px;color:var(--text2)"> / ' + obras.length + '</span></div><div class="ss">Total portafolio</div></div>' +
+                '<div class="sc b"><div class="sl">Presupuesto total</div><div class="sv" style="font-size:14px">' + clp(tP) + '</div><div class="ss">Todas las obras</div></div>' +
+                '<div class="sc g"><div class="sl">Gasto real acumulado</div><div class="sv" style="font-size:14px">' + clp(tR) + '</div><div class="ss">' + pct(tR, tP) + '% ejecutado</div></div>' +
+                '<div class="sc ' + (pc > 0 ? 'r' : 'g') + '"><div class="sl">Cots. pendientes</div><div class="sv">' + pc + '</div><div class="ss">Requieren aprobación</div></div>' +
+                '<div class="sc ' + (ss > 0 ? 'r' : 'g') + '"><div class="sl">Materiales sin stock</div><div class="sv">' + ss + '</div><div class="ss">Reabastecer urgente</div></div>' +
+                '<div class="sc p"><div class="sl">Avance promedio</div><div class="sv">' + avP + '%</div><div class="ss">Obras activas</div></div>' +
+                '<div class="sc t"><div class="sl">Total subcontratos</div><div class="sv" style="font-size:14px">' + clp(tS) + '</div><div class="ss">' + DB.subs.length + ' contratos</div></div>' +
+                '<div class="sc a"><div class="sl">EPOs pendientes</div><div class="sv">' + DB.eps.filter(function (e) { return e.est === 'Emitido' || e.est === 'En revisión'; }).length + '</div><div class="ss">Pendientes de cobro</div></div>';
+
+            document.getElementById('dt-obras').innerHTML = obras.map(function (o) {
+                var pTotal = getPresTotal(o);
+                var re = gasto(o.id), v = vari(pTotal, re);
+                var ph = DB.hitos.filter(function (h) { return h.oId === o.id && (h.est === 'En curso' || h.est === 'Pendiente'); }).sort(function (a, b) { return a.ff > b.ff ? 1 : -1; })[0];
+                var col = sem(o.av, pTotal, re);
+                return '<tr><td><div class="semaforo" style="background:' + col + '"></div></td>' +
+                    '<td><span style="cursor:pointer;font-weight:700;color:var(--accent)" onclick="openDet(' + o.id + ')">' + o.nom + '</span><div class="ts tx">' + o.tipo + ' · ' + o.ct + '</div></td>' +
+                    '<td>' + o.resp + '</td><td>' + bc(o.est) + '</td>' +
+                    '<td><div style="display:flex;align-items:center;gap:7px"><div class="pb2" style="width:70px"><div class="pf" style="width:' + o.av + '%;background:' + (o.av >= 80 ? 'var(--green)' : o.av >= 40 ? 'var(--accent)' : 'var(--blue)') + '"></div></div>' + o.av + '%</div></td>' +
+                    '<td class="mono">' + clp(pTotal) + '</td><td class="mono">' + clp(re) + '</td>' +
+                    '<td class="mono ' + (v.p > 10 ? 'tr2' : v.p > 5 ? 'ta' : 'tg') + '">' + (v.p >= 0 ? '+' : '') + v.p + '%</td>' +
+                    '<td>' + (o.presFinalizado ? '<span class="tag" style="background:rgba(34,200,122,.1);color:var(--green);border:1px solid var(--green)">Finalizado</span>' : '<span class="tag">Borrador</span>') + '</td>' +
+                    '<td class="ts tx">' + o.ito + '</td>' +
+                    '<td class="ts">' + (ph ? ph.nom + '<br><span class="tx">' + ph.ff + '</span>' : '-') + '</td>' +
+                    '<td><button class="btn btn-s btn-sm" onclick="openDet(' + o.id + ')">Ver →</button></td></tr>';
+            }).join('');
+
+            var alts = genAlts();
+            document.getElementById('dash-alertas').innerHTML = alts.slice(0, 5).map(function (a) { return '<div style="display:flex;gap:9px;padding:8px 0;border-bottom:1px solid var(--border)"><span>' + a.ico + '</span><div><div style="font-size:11px;font-weight:700">' + a.tit + '</div><div class="ts tx">' + a.desc + '</div></div></div>'; }).join('') || '<div class="ts tx" style="padding:8px">Sin alertas activas</div>';
+            document.getElementById('dash-stock').innerHTML = DB.mats.filter(function (m) { return m.stk <= 0; }).slice(0, 5).map(function (m) { var o = DB.obras.find(function (x) { return x.id === m.oId; }); return '<div style="display:flex;gap:9px;padding:8px 0;border-bottom:1px solid var(--border)"><span>📦</span><div><div style="font-size:11px;font-weight:700">' + m.nom + '</div><div class="ts tx">' + (o ? o.nom : '') + '</div></div></div>'; }).join('') || '<div class="ts tx" style="padding:8px">Todos los stocks OK</div>';
+            document.getElementById('dash-cots').innerHTML = DB.cots.filter(function (c) { return c.est === 'Pendiente'; }).map(function (c) { var o = DB.obras.find(function (x) { return x.id === c.oId; }); return '<div style="display:flex;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--border)"><div><div style="font-size:11px;font-weight:700">' + (c.item.length > 32 ? c.item.slice(0, 32) + '…' : c.item) + '</div><div class="ts tx">' + (o ? o.nom : '') + '</div></div><div class="ts ta" style="font-weight:700;white-space:nowrap;margin-left:8px">' + clp(c.m) + '</div></div>'; }).join('') || '<div class="ts tx" style="padding:8px">Sin cotizaciones pendientes</div>';
+            renderCharts(obras);
+        }
+
+        function renderCharts(obras) {
+            if (cP) cP.destroy(); if (cA) cA.destroy();
+            var labels = obras.map(function (o) { return o.nom.length > 16 ? o.nom.slice(0, 16) + '…' : o.nom; });
+            var opts = { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#8a96b0', font: { size: 10 }, boxWidth: 10 } } }, scales: { x: { ticks: { color: '#4a5270', font: { size: 9 } }, grid: { color: 'rgba(255,255,255,0.03)' } }, y: { ticks: { color: '#4a5270', font: { size: 9 } }, grid: { color: 'rgba(255,255,255,0.03)' } } } };
+            cP = new Chart(document.getElementById('c-pres').getContext('2d'), { type: 'bar', data: { labels: labels, datasets: [{ label: 'Presupuesto', data: obras.map(function (o) { return getPresTotal(o); }), backgroundColor: 'rgba(74,143,239,.6)', borderColor: '#4a8fef', borderWidth: 1 }, { label: 'Gasto real', data: obras.map(function (o) { return gasto(o.id); }), backgroundColor: 'rgba(240,165,0,.6)', borderColor: '#f0a500', borderWidth: 1 }] }, options: JSON.parse(JSON.stringify(opts)) });
+            var opts2 = JSON.parse(JSON.stringify(opts)); opts2.indexAxis = 'y'; opts2.plugins.legend = { display: false };
+            cA = new Chart(document.getElementById('c-av').getContext('2d'), { type: 'bar', data: { labels: labels, datasets: [{ label: 'Avance %', data: obras.map(function (o) { return o.av; }), backgroundColor: obras.map(function (o) { return o.av >= 80 ? 'rgba(34,200,122,.7)' : o.av >= 40 ? 'rgba(240,165,0,.7)' : 'rgba(74,143,239,.7)'; }), borderWidth: 0 }] }, options: opts2 });
+        }
+
+        // OBRAS
+        function renderObras() {
+            var fe = document.getElementById('f-est').value, ft = document.getElementById('f-tipo').value;
+            var obras = DB.obras.filter(function (o) { return (!fe || o.est === fe) && (!ft || o.tipo === ft); });
+
+            var fnCard = function (o) {
+                var pTotal = getPresTotal(o);
+                var re = gasto(o.id), v = vari(pTotal, re), col = sem(o.av, pTotal, re);
+                var isLic = o.est === 'Licitación';
+
+                var html = '<div class="obra-row" onclick="openDet(' + o.id + ')">' +
+                    '<div class="fb" style="margin-bottom:10px"><div style="display:flex;align-items:center;gap:10px"><div class="semaforo" style="background:' + col + '"></div><div><div style="font-size:14px;font-weight:800">' + o.nom + '</div><div class="ts tx">' + o.tipo + ' · ' + o.dir + ' · ' + o.ct + '</div></div></div>' +
+                    '<div style="display:flex;align-items:center;gap:8px">' + bc(o.est) + '<button class="btn btn-s btn-sm" onclick="event.stopPropagation();openDet(' + o.id + ')">Ver detalle →</button>' + (cw() ? '<button class="btn btn-d btn-sm" onclick="event.stopPropagation();deleteObra(' + o.id + ')" title="Eliminar obra">🗑 Eliminar</button>' : '') + '</div></div>';
+
+                if (!isLic) {
+                    html += '<div style="margin-bottom:8px"><div class="fb ts tx" style="margin-bottom:4px"><span>Avance general</span><span style="font-weight:700;color:var(--text)">' + o.av + '%</span></div><div class="pb2"><div class="pf" style="width:' + o.av + '%;background:' + (o.av >= 80 ? 'var(--green)' : o.av >= 40 ? 'var(--accent)' : 'var(--blue)') + '"></div></div></div>' +
+                        '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px">' +
+                        '<div><div class="ts tx">Presupuesto</div><div style="font-size:12px;font-weight:700;font-family:monospace">' + clp(pTotal) + '</div></div>' +
+                        '<div><div class="ts tx">Gasto real</div><div style="font-size:12px;font-weight:700;font-family:monospace">' + clp(re) + '</div></div>' +
+                        '<div><div class="ts tx">Variación</div><div class="ts" style="font-weight:700;color:' + (v.p > 10 ? 'var(--red)' : v.p > 5 ? 'var(--accent)' : 'var(--green)') + '">' + (v.p >= 0 ? '+' : '') + v.p + '%</div></div>' +
+                        '<div><div class="ts tx">ITO</div><div class="ts" style="font-weight:600">' + (o.ito || '-') + '</div></div>' +
+                        '<div><div class="ts tx">Término est.</div><div class="ts" style="font-weight:600">' + (o.fin || '-') + '</div></div>' +
+                        '</div></div>';
+                } else {
+                    html += '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;background:var(--bg3);padding:10px;border-radius:var(--r2)">' +
+                        '<div><div class="ts tx">Entrega Oferta Económica</div><div style="font-size:12px;font-weight:700;color:var(--orange)">' + (o.foferta || 'No definida') + '</div></div>' +
+                        '<div><div class="ts tx">Estado Cotizaciones</div><div class="ts" style="font-weight:700;color:var(--blue)">' + (o.estesp || 'No aplica') + '</div></div>' +
+                        '<div style="grid-column: span 2"><div class="ts tx">Especialidades Solicitadas</div><div class="ts" style="font-weight:600">' + (o.esplist || 'Ninguna especificada') + '</div></div>' +
+                        '</div></div>';
+                }
+                return html;
+            };
+
+            var lic = obras.filter(function (o) { return o.est === 'Licitación'; });
+            var eje = obras.filter(function (o) { return o.est !== 'Licitación'; });
+
+            var html = '';
+
+            if (lic.length > 0) {
+                html += '<h3 style="margin:20px 0 10px; font-size:14px; border-bottom:1px solid var(--border); padding-bottom:5px; color:var(--text)">Licitaciones</h3>';
+                html += lic.map(fnCard).join('');
+            }
+
+            if (eje.length > 0) {
+                html += '<h3 style="margin:20px 0 10px; font-size:14px; border-bottom:1px solid var(--border); padding-bottom:5px; color:var(--text)">Obras en Ejecución / Adjudicadas</h3>';
+                html += eje.map(fnCard).join('');
+            }
+
+            if (obras.length === 0) {
+                html = '<div class="ts tx" style="padding:20px; text-align:center;">No se encontraron obras con los filtros seleccionados.</div>';
+            }
+
+            document.getElementById('obras-list').innerHTML = html;
+        }
+
+        // MATERIALES
+        function renderMats() {
+            var fo = document.getElementById('f-mo').value, fc = document.getElementById('f-mc').value, fs = document.getElementById('f-ms').value;
+            var mats = DB.mats.filter(function (m) { return (!fo || m.oId == fo) && (!fc || m.cat === fc); });
+            if (fs === 'c') mats = mats.filter(function (m) { return m.stk <= 0; });
+            if (fs === 'ok') mats = mats.filter(function (m) { return m.stk > 0; });
+            document.getElementById('dt-mats').innerHTML = mats.map(function (m) {
+                var o = DB.obras.find(function (x) { return x.id === m.oId; }), tp = m.cp * m.p, tr = m.cr * m.p, dif = tr - tp, pu = m.cp ? Math.round(m.cr / m.cp * 100) : 0;
+                var stk = m.stk <= 0 ? '<span class="b b-r">Sin stock</span>' : m.stk < m.cp * .1 ? '<span class="b b-y">Bajo</span>' : '<span class="b b-g">OK</span>';
+                return '<tr><td class="ts tx">' + (o ? o.nom : '') + '</td><td><strong>' + m.nom + '</strong><div class="ts tx">' + m.oc + '</div></td>' +
+                    '<td><span class="tag">' + m.cat + '</span></td><td>' + m.u + '</td>' +
+                    '<td>' + m.cp.toLocaleString('es-CL') + '</td><td>' + m.cr.toLocaleString('es-CL') + '</td>' +
+                    '<td><div style="display:flex;align-items:center;gap:5px"><div class="pb2" style="width:45px"><div class="pf" style="width:' + Math.min(pu, 100) + '%;background:' + (pu > 100 ? 'var(--red)' : pu > 80 ? 'var(--accent)' : 'var(--blue)') + '"></div></div>' + pu + '%</div></td>' +
+                    '<td class="mono">' + clp(m.p) + '</td><td class="mono">' + clp(tp) + '</td><td class="mono">' + clp(tr) + '</td>' +
+                    '<td class="mono ' + (dif > 0 ? 'tr2' : dif < 0 ? 'tg' : '') + '">' + (dif >= 0 ? '+' : '') + clp(dif) + '</td>' +
+                    '<td>' + stk + '</td><td class="ts tx">' + m.prov + '</td></tr>';
+            }).join('');
+        }
+
+        // COTIZACIONES
+        function renderCots() {
+            var fo = document.getElementById('f-co').value, fe = document.getElementById('f-ce').value;
+            var cots = DB.cots.filter(function (c) { return (!fo || c.oId == fo) && (!fe || c.est === fe); });
+            document.getElementById('cot-ah').textContent = cap() ? 'Acción' : '';
+            document.getElementById('dt-cots').innerHTML = cots.map(function (c) {
+                var o = DB.obras.find(function (x) { return x.id === c.oId; });
+                return '<tr><td class="ts tx">' + (o ? o.nom : '') + '</td><td><strong>' + c.item + '</strong></td><td>' + c.prov + '</td>' +
+                    '<td class="mono">' + clp(c.m) + '</td><td>' + c.f + '</td><td class="ts">' + c.v + ' días</td><td class="ts tx">' + c.fp + '</td>' +
+                    '<td>' + bc(c.est) + '</td><td class="ts tx">' + (c.aprobPor || '-') + '</td>' +
+                    '<td class="ts tx" style="max-width:140px">' + (c.notas || '-') + '</td>' +
+                    '<td>' + (cap() && c.est === 'Pendiente' ? '<div style="display:flex;gap:4px"><button class="btn btn-g btn-sm" onclick="aprobCot(' + c.id + ',true)">✓</button><button class="btn btn-d btn-sm" onclick="aprobCot(' + c.id + ',false)">✕</button></div>' : '') + '</td></tr>';
+            }).join('');
+        }
+        function aprobCot(id, ok) { var c = DB.cots.find(function (x) { return x.id === id; }); if (c) { c.est = ok ? 'Aprobada' : 'Rechazada'; c.aprobPor = ok ? CU.nombre : ''; renderCots(); renderDash(); } }
+
+        // SUBCONTRATOS
+        function renderSubs() {
+            document.getElementById('dt-subs').innerHTML = DB.subs.map(function (s) {
+                var o = DB.obras.find(function (x) { return x.id === s.oId; }), ret = Math.round(s.m * s.ret / 100), sld = s.m - s.pag;
+                return '<tr><td class="ts tx">' + (o ? o.nom : '') + '</td><td><strong>' + s.emp + '</strong></td><td class="ts tx mono">' + s.rut + '</td>' +
+                    '<td><span class="tag">' + s.esp + '</span></td><td class="mono">' + clp(s.m) + '</td>' +
+                    '<td><div style="display:flex;align-items:center;gap:5px"><div class="pb2" style="width:50px"><div class="pf" style="width:' + s.av + '%;background:var(--green)"></div></div>' + s.av + '%</div></td>' +
+                    '<td class="mono tg">' + clp(s.pag) + '</td><td class="mono ta">' + clp(ret) + '</td><td class="mono tr2">' + clp(sld) + '</td>' +
+                    '<td>' + bc(s.est) + '</td><td class="ts tx">' + s.ct + '</td></tr>';
+            }).join('');
+        }
+
+        // HITOS
+        function renderHitos() {
+            var fo = document.getElementById('f-ho').value;
+            var obras = fo ? DB.obras.filter(function (o) { return o.id == fo; }) : DB.obras;
+            document.getElementById('hitos-cont').innerHTML = obras.filter(function (o) { return DB.hitos.some(function (h) { return h.oId === o.id; }); }).map(function (o) {
+                var hitos = DB.hitos.filter(function (h) { return h.oId === o.id; }).sort(function (a, b) { return a.fi > b.fi ? 1 : -1; });
+                var gantt = hitos.map(function (h) {
+                    var col = h.est === 'Completado' ? 'var(--green)' : h.est === 'En curso' ? 'var(--blue)' : h.est === 'Atrasado' ? 'var(--red)' : 'var(--bg5)';
+                    return '<div class="gantt-row"><div class="gantt-label">' + h.nom + '</div><div class="gantt-bar-wrap"><div class="gantt-bar" style="width:' + h.av + '%;background:' + col + ';min-width:' + (h.av > 0 ? '2px' : '0') + '">' + (h.av >= 20 ? h.av + '%' : '') + '</div>' + (h.av < 20 ? '<span class="gantt-pct">' + h.av + '%</span>' : '') + '</div>' + bc(h.est) + '</div>';
+                }).join('');
+                var rows = hitos.map(function (h) { return '<tr><td><strong>' + h.nom + '</strong></td><td>' + h.fi + '</td><td>' + h.ff + '</td><td>' + (h.fr || '-') + '</td><td class="ts tx">' + (h.resp || '-') + '</td><td>' + bc(h.est) + '</td><td class="ts tx">' + (h.notas || '-') + '</td></tr>'; }).join('');
+                return '<div class="card"><div class="fb" style="margin-bottom:12px"><div class="ct" style="margin:0">🏢 ' + o.nom + '</div><span class="ts tx">' + hitos.filter(function (h) { return h.est === 'Completado'; }).length + '/' + hitos.length + ' completados</span></div>' + gantt + '<hr class="sep"><div class="tw"><table><thead><tr><th>Hito</th><th>Inicio plan.</th><th>Término plan.</th><th>Fecha real</th><th>Resp.</th><th>Estado</th><th>Notas</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+            }).join('');
+        }
+
+        // ESTADOS DE PAGO
+        function renderEP() {
+            document.getElementById('dt-ep').innerHTML = DB.eps.map(function (e) {
+                var o = DB.obras.find(function (x) { return x.id === e.oId; }), ret = Math.round(e.m * e.ret / 100), neto = e.m - ret;
+                return '<tr><td class="ts tx">' + (o ? o.nom : '') + '</td><td><strong>' + e.n + '</strong></td><td>' + e.d + '</td>' +
+                    '<td class="mono">' + clp(e.m) + '</td><td class="mono ta">' + clp(ret) + '</td><td class="mono tg">' + clp(neto) + '</td>' +
+                    '<td>' + e.fe + '</td><td>' + e.fp + '</td><td>' + bc(e.est) + '</td></tr>';
+            }).join('');
+        }
+
+        // FLUJO CAJA
+        function renderFlujo() {
+            var mov = DB.flujo.slice().sort(function (a, b) { return a.f > b.f ? 1 : -1; });
+            var saldo = 0;
+            var rows = mov.map(function (f) {
+                saldo += f.tipo === 'ingreso' ? f.m : -f.m;
+                var o = DB.obras.find(function (x) { return x.id === f.oId; });
+                return '<tr><td>' + f.f + '</td><td class="ts tx">' + (o ? o.nom : '') + '</td>' +
+                    '<td>' + (f.tipo === 'ingreso' ? '<span class="b b-g">Ingreso</span>' : '<span class="b b-r">Egreso</span>') + '</td>' +
+                    '<td>' + f.c + '</td><td class="ts tx">' + f.cat + '</td>' +
+                    '<td class="mono ' + (f.tipo === 'ingreso' ? 'tg' : 'tr2') + '">' + (f.tipo === 'ingreso' ? '+' : '-') + clp(f.m) + '</td>' +
+                    '<td class="mono ' + (saldo >= 0 ? 'tg' : 'tr2') + '">' + clp(saldo) + '</td></tr>';
+            }).join('');
+            var ing = DB.flujo.filter(function (f) { return f.tipo === 'ingreso'; }).reduce(function (s, f) { return s + f.m; }, 0);
+            var eg = DB.flujo.filter(function (f) { return f.tipo === 'egreso'; }).reduce(function (s, f) { return s + f.m; }, 0);
+            document.getElementById('flujo-stats').innerHTML =
+                '<div class="sc g"><div class="sl">Total ingresos</div><div class="sv" style="font-size:14px">' + clp(ing) + '</div></div>' +
+                '<div class="sc r"><div class="sl">Total egresos</div><div class="sv" style="font-size:14px">' + clp(eg) + '</div></div>' +
+                '<div class="sc ' + (ing - eg >= 0 ? 'g' : 'r') + '"><div class="sl">Saldo neto</div><div class="sv" style="font-size:14px">' + clp(ing - eg) + '</div></div>' +
+                '<div class="sc b"><div class="sl">Movimientos</div><div class="sv">' + DB.flujo.length + '</div></div>';
+            document.getElementById('dt-flujo').innerHTML = rows;
+            if (cF) cF.destroy();
+            var meses = ['Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+            var ings = [45000000, 80000000, 137750000, 58900000, 0, 0];
+            var egs = [20000000, 55000000, 42000000, 8100000, 72000000, 0];
+            cF = new Chart(document.getElementById('c-flujo').getContext('2d'), { type: 'line', data: { labels: meses, datasets: [{ label: 'Ingresos', data: ings, borderColor: '#22c87a', backgroundColor: 'rgba(34,200,122,.1)', fill: true, tension: .4 }, { label: 'Egresos', data: egs, borderColor: '#f05252', backgroundColor: 'rgba(240,82,82,.1)', fill: true, tension: .4 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#8a96b0', font: { size: 10 } } } }, scales: { x: { ticks: { color: '#4a5270', font: { size: 9 } }, grid: { color: 'rgba(255,255,255,0.03)' } }, y: { ticks: { color: '#4a5270', font: { size: 9 }, callback: function (v) { return clp(v); } }, grid: { color: 'rgba(255,255,255,0.03)' } } } } });
+        }
+
+        // NO CONFORMIDADES
+        function renderNC() {
+            document.getElementById('dt-nc').innerHTML = DB.ncs.map(function (n) {
+                var o = DB.obras.find(function (x) { return x.id === n.oId; });
+                return '<tr><td class="ts tx">' + (o ? o.nom : '') + '</td><td><strong>' + n.n + '</strong></td><td>' + n.d + '</td>' +
+                    '<td><span class="tag">' + n.t + '</span></td><td>' + bc(n.sev) + '</td><td class="ts tx">' + n.resp + '</td>' +
+                    '<td>' + n.f + '</td><td class="ts tx">' + n.ac + '</td><td>' + bc(n.est) + '</td></tr>';
+            }).join('');
+        }
+
+        // COMPRAS
+        function renderCompras() {
+            document.getElementById('dt-compras').innerHTML = DB.facturas.map(function (f) {
+                var o = DB.obras.find(function (x) { return x.id === f.oId; });
+                var p = (DB.partidas || []).find(function (x) { return x.id === f.pId; });
+                return '<tr><td class="ts tx">' + (o ? o.nom : '') + '</td><td>' + f.f + '</td>' +
+                    '<td><span class="tag">' + (p ? p.item : '-') + '</span></td><td>' + f.prov + '</td>' +
+                    '<td class="ts tx">' + f.doc + '</td><td class="mono">' + f.cant + ' ' + (p ? p.u : '') + '</td>' +
+                    '<td class="mono">' + clp(f.m) + '</td></tr>';
+            }).join('') || '<tr><td colspan="7" class="ts tx" style="text-align:center;padding:20px">No hay compras registradas.</td></tr>';
+        }
+
+        // ALERTAS
+        function genAlts() {
+            var a = [];
+            DB.cots.filter(function (c) { return c.est === 'Pendiente'; }).forEach(function (c) { var o = DB.obras.find(function (x) { return x.id === c.oId; }); a.push({ ico: '🟡', niv: 'w', tit: 'Cotización pendiente: ' + (c.item.length > 40 ? c.item.slice(0, 40) + '…' : c.item), desc: (o ? o.nom : '') + ' · ' + c.prov + ' · ' + clp(c.m) }); });
+            DB.mats.filter(function (m) { return m.stk <= 0; }).forEach(function (m) { var o = DB.obras.find(function (x) { return x.id === m.oId; }); a.push({ ico: '🔴', niv: 'c', tit: 'Sin stock: ' + m.nom, desc: (o ? o.nom : '') + ' — Reabastecer urgente' }); });
+            DB.obras.filter(function (o) { return o.est === 'Activa'; }).forEach(function (o) { 
+                var pTotal = getPresTotal(o);
+                var v = vari(pTotal, gasto(o.id)); 
+                if (v.p > 15) a.push({ ico: '🔴', niv: 'c', tit: 'Sobrecosto crítico: ' + o.nom, desc: 'Gasto supera presupuesto en ' + v.p + '%' }); else if (v.p > 8) a.push({ ico: '🟡', niv: 'w', tit: 'Alerta presupuesto: ' + o.nom, desc: 'Variación del ' + v.p + '% sobre lo presupuestado' }); 
+            });
+            DB.ncs.filter(function (n) { return n.est !== 'Cerrada'; }).forEach(function (n) { var o = DB.obras.find(function (x) { return x.id === n.oId; }); a.push({ ico: '⚠️', niv: 'w', tit: 'NC abierta ' + n.n + ': ' + (o ? o.nom : ''), desc: n.t + ' · Severidad: ' + n.sev }); });
+            DB.eps.filter(function (e) { return e.est === 'Emitido' || e.est === 'En revisión'; }).forEach(function (e) { var o = DB.obras.find(function (x) { return x.id === e.oId; }); a.push({ ico: '💰', niv: 'i', tit: 'EPO pendiente: ' + e.n + ' — ' + (o ? o.nom : ''), desc: 'Monto neto: ' + clp(e.m - Math.round(e.m * e.ret / 100)) + ' · Estado: ' + e.est }); });
+
+            (DB.partidas || []).forEach(function (p) {
+                var facs = (DB.facturas || []).filter(function (f) { return f.pId === p.id; });
+                var tCant = facs.reduce(function (s, f) { return s + f.cant; }, 0);
+                if (tCant > 0 && p.cant > 0) {
+                    var pct = (tCant / p.cant) * 100 - 100;
+                    if (pct > 5) {
+                        var o = DB.obras.find(function (x) { return x.id === p.oId; });
+                        a.push({ ico: '🚨', niv: 'c', tit: 'SOBRECOMPRA: ' + p.item, desc: (o ? o.nom : '') + ' — Exceso del ' + pct.toFixed(1) + '% (Posible desviación/robo)' });
+                    }
+                }
+            });
+
+            DB.obras.filter(function (o) { return o.est === 'Licitación' && o.foferta; }).forEach(function (o) {
+                var ofDate = new Date(o.foferta);
+                var today = new Date();
+                var diffDays = Math.ceil((ofDate - today) / (1000 * 60 * 60 * 24));
+                if (diffDays >= 0 && diffDays <= 3) {
+                    a.push({ ico: '⏱️', niv: 'c', tit: 'Oferta Económica Próxima: ' + o.nom, desc: 'Faltan ' + diffDays + ' días para entregar la oferta. Especialidades: ' + (o.estesp || 'No aplica') });
+                } else if (diffDays < 0) {
+                    a.push({ ico: '⚠️', niv: 'w', tit: 'Oferta Económica Atrasada: ' + o.nom, desc: 'La fecha límite de entrega fue hace ' + Math.abs(diffDays) + ' días.' });
+                }
+            });
+
+            return a;
+        }
+        function renderAlertas() {
+            var alts = genAlts(), el = document.getElementById('alertas-body');
+            if (!alts.length) { el.innerHTML = '<div class="card"><p class="ts tx">Sin alertas activas.</p></div>'; return; }
+            var gmap = { c: '🔴 Críticas', w: '🟡 Advertencias', i: '🔵 Informativas' };
+            var html = '';
+            ['c', 'w', 'i'].forEach(function (niv) {
+                var g = alts.filter(function (a) { return a.niv === niv; }); if (!g.length) return;
+                html += '<div class="card"><div class="ct">' + gmap[niv] + ' (' + g.length + ')</div>';
+                html += g.map(function (a) { return '<div style="display:flex;gap:10px;padding:10px;background:var(--bg3);border-radius:var(--r2);margin-bottom:6px;border-left:3px solid ' + (niv === 'c' ? 'var(--red)' : niv === 'w' ? 'var(--accent)' : 'var(--blue)') + '"><span style="font-size:16px">' + a.ico + '</span><div><div style="font-size:12px;font-weight:700">' + a.tit + '</div><div class="ts tx">' + a.desc + '</div></div></div>'; }).join('');
+                html += '</div>';
+            });
+            el.innerHTML = html;
+        }
+
+        // USUARIOS
+        function renderUsers() {
+            var all = UB.concat(DB.xusers);
+            document.getElementById('dt-usr').innerHTML = all.map(function (u) {
+                var pW = (u.perms && u.perms.w !== undefined) ? u.perms.w : PERMS[u.rol].w;
+                var pAp = (u.perms && u.perms.ap !== undefined) ? u.perms.ap : PERMS[u.rol].ap;
+                var pU = (u.perms && u.perms.u !== undefined) ? u.perms.u : PERMS[u.rol].u;
+
+                var htmlP = `
+                    <button class="btn ${pW ? 'btn-g' : 'btn-s'} btn-sm" style="padding:2px 6px;margin-right:4px" onclick="toggleUPerm('${u.login}', 'w')">Escritura</button>
+                    <button class="btn ${pAp ? 'btn-g' : 'btn-s'} btn-sm" style="padding:2px 6px;margin-right:4px" onclick="toggleUPerm('${u.login}', 'ap')">Aprobación</button>
+                    <button class="btn ${pU ? 'btn-g' : 'btn-s'} btn-sm" style="padding:2px 6px" onclick="toggleUPerm('${u.login}', 'u')">Usuarios</button>
+                `;
+
+                var btnDel = '<button class="btn btn-d btn-sm" onclick="delUser(\'' + u.login + '\')">Eliminar</button>';
+                return '<tr><td><strong>' + u.login + '</strong></td><td>' + u.nombre + '</td><td><span class="b" style="background:rgba(255,255,255,.07);color:' + (RCOL[u.rol] || '#fff') + '">' + ROLES[u.rol] + '</span></td><td>' + htmlP + '</td><td><span class="b b-g">Activo</span></td><td>' + btnDel + '</td></tr>';
+            }).join('');
+        }
+        function toggleUPerm(login, type) {
+            var all = UB.concat(DB.xusers);
+            var u = all.find(function(x) { return x.login === login; });
+            if (!u) return;
+            if (!u.perms) u.perms = Object.assign({}, PERMS[u.rol]);
+            u.perms[type] = !u.perms[type];
+            // Si el usuario editado es el actual, refrescar UI
+            if (CU && CU.login === login) { CU.perms = u.perms; setupUI(); }
+            renderUsers();
+        }
+        function delUser(login) {
+            if (!confirm('¿Seguro que deseas eliminar al usuario ' + login + '?')) return;
+            UB = UB.filter(function (u) { return u.login !== login; });
+            DB.xusers = DB.xusers.filter(function (u) { return u.login !== login; });
+            renderUsers();
+        }
+
+        // DETALLE
+        function openDet(id) {
+            detId = id; var o = DB.obras.find(function (x) { return x.id === id; });
+            document.getElementById('det-title').textContent = o.nom;
+            document.getElementById('det-meta').textContent = o.tipo + ' · ' + o.dir + ' · ' + o.ct + ' · ITO: ' + o.ito;
+            document.getElementById('det-badge').innerHTML = bc(o.est);
+            document.getElementById('det').style.display = 'block';
+            sTab('res');
+        }
+        function closeDet() { document.getElementById('det').style.display = 'none'; }
+        function sTab(t) {
+            var tabs = ['res', 'pres', 'mdet', 'cdet', 'sdet', 'hdet', 'epdet', 'ncdet', 'ctrldet'];
+            document.querySelectorAll('.tb').forEach(function (b, i) { b.classList.toggle('active', tabs[i] === t); });
+            document.querySelectorAll('.tp').forEach(function (p) { p.classList.remove('active'); });
+            document.getElementById('tp-' + t).classList.add('active');
+            var fn = { res: dRes, pres: dPres, mdet: dMat, cdet: dCot, sdet: dSub, hdet: dHit, epdet: dEP, ncdet: dNC, ctrldet: dCtrl };
+            if (fn[t]) fn[t]();
+        }
+
+        function dRes() {
+            var o = DB.obras.find(function (x) { return x.id === detId; }), pTotal = getPresTotal(o), re = gasto(o.id), v = vari(pTotal, re);
+            var hitos = DB.hitos.filter(function (h) { return h.oId === o.id; }), hc = hitos.filter(function (h) { return h.est === 'Completado'; }).length;
+            var subs = DB.subs.filter(function (s) { return s.oId === o.id; }), tS = subs.reduce(function (s, x) { return s + x.m; }, 0);
+            var eps = DB.eps.filter(function (e) { return e.oId === o.id; }), tC = eps.filter(function (e) { return e.est === 'Pagado'; }).reduce(function (s, e) { return s + e.m - Math.round(e.m * e.ret / 100); }, 0);
+            document.getElementById('tp-res').innerHTML =
+                '<div class="sg">' +
+                '<div class="sc a"><div class="sl">Avance</div><div class="sv">' + o.av + '%</div></div>' +
+                '<div class="sc b"><div class="sl">Presupuesto</div><div class="sv" style="font-size:14px">' + clp(pTotal) + '</div></div>' +
+                '<div class="sc g"><div class="sl">Gasto real</div><div class="sv" style="font-size:14px">' + clp(re) + '</div></div>' +
+                '<div class="sc ' + (v.p > 10 ? 'r' : v.p > 5 ? 'a' : 'g') + '"><div class="sl">Variación</div><div class="sv">' + (v.p >= 0 ? '+' : '') + v.p + '%</div></div>' +
+                '<div class="sc p"><div class="sl">Hitos completados</div><div class="sv">' + hc + '/' + hitos.length + '</div></div>' +
+                '<div class="sc t"><div class="sl">Subcontratos</div><div class="sv" style="font-size:14px">' + clp(tS) + '</div></div>' +
+                '<div class="sc g"><div class="sl">Cobrado (EPOs)</div><div class="sv" style="font-size:14px">' + clp(tC) + '</div></div>' +
+                '<div class="sc b"><div class="sl">Superficie</div><div class="sv">' + o.sup.toLocaleString('es-CL') + ' m²</div></div>' +
+                '</div>' +
+                '<div class="g2">' +
+                '<div class="card"><div class="ct">📋 Datos del proyecto</div>' +
+                [['Tipo', o.tipo], ['Dirección', o.dir], ['Mandante / Cliente', o.cli], ['ITO / Inspector', o.ito], ['Fecha inicio', o.ini], ['Fecha término est.', o.fin], ['N° Contrato', o.ct], ['Responsable', o.resp]].map(function (kv) { return '<div class="kv"><span class="k">' + kv[0] + '</span><span class="v">' + (kv[1] || '-') + '</span></div>'; }).join('') +
+                '</div>' +
+                '<div class="card"><div class="ct">📝 Descripción</div><div class="nota-box">' + (o.desc || 'Sin descripción.') + '</div>' +
+                '<div class="mt2"><div class="ct">🚦 Estado del proyecto</div>' +
+                '<div style="display:flex;align-items:center;gap:10px;margin-top:6px"><div class="semaforo" style="background:' + sem(o.av, pTotal, re) + ';width:14px;height:14px"></div>' +
+                '<div class="ts">' + (re > pTotal * 1.15 ? 'Sobrecosto crítico (>15%)' : o.av >= 80 ? 'Proyecto en buen ritmo' : o.av < 30 ? 'Avance bajo' : 'En seguimiento normal') + '</div></div></div>' +
+                '</div></div>';
+        }
+
+        function dPres() {
+            var o = DB.obras.find(function (x) { return x.id === detId; });
+            var parts = (DB.partidas || []).filter(function (p) { return p.oId === o.id; });
+            var subtotal = parts.reduce(function (s, p) { return s + (p.cant * p.pu); }, 0);
+
+            // Asumimos 15% GG y 10% Utilidades por defecto si no están definidos en la obra
+            var ogg = o.gg !== undefined ? o.gg : 15;
+            var outil = o.util !== undefined ? o.util : 10;
+            var gg = Math.round(subtotal * (ogg / 100));
+            var util = Math.round(subtotal * (outil / 100));
+            var neto = subtotal + gg + util;
+            var iva = Math.round(neto * 0.19);
+            var total = neto + iva;
+
+            document.getElementById('tp-pres').innerHTML =
+                '<div class="fb" style="margin-bottom:14px">' +
+                '<div style="display:flex;align-items:center;gap:12px"><h3 style="font-size:15px;font-weight:800;color:var(--text)">Presupuesto Detallado</h3>' + 
+                (o.presFinalizado ? '<span class="b b-g" style="padding:4px 10px;font-size:11px">🔒 PRESUPUESTO FINALIZADO</span>' : '<span class="b b-y" style="padding:4px 10px;font-size:11px">📝 EN EDICIÓN</span>') + '</div>' +
+                (cw() && !o.presFinalizado ? '<div style="display:flex;gap:8px"><button class="btn btn-a btn-sm" onclick="openM(\'m-partida\')">+ Añadir partida</button><button class="btn btn-g btn-sm" onclick="finalizePres(' + o.id + ')">✓ Finalizar Presupuesto</button></div>' : '') +
+                '</div>' +
+                '<div class="card" style="padding:0">' +
+                '<div class="tw"><table><thead><tr><th>Ítem / Partida</th><th>Unidad</th><th>Cantidad</th><th>P. Unitario</th><th>Total</th>' + (cw() && !o.presFinalizado ? '<th></th>' : '') + '</tr></thead><tbody>' +
+                (parts.length > 0 ? parts.map(function (p) { return '<tr><td><strong>' + p.item + '</strong></td><td><span class="tag">' + p.u + '</span></td><td class="mono">' + p.cant + '</td><td class="mono">' + clp(p.pu) + '</td><td class="mono">' + clp(p.cant * p.pu) + '</td>' + (cw() && !o.presFinalizado ? '<td><button class="btn btn-s btn-sm" onclick="delPartida(' + p.id + ')">✕</button></td>' : '') + '</tr>'; }).join('') : '<tr><td colspan="' + (cw() && !o.presFinalizado ? '6' : '5') + '" class="ts tx" style="text-align:center;padding:20px">No hay partidas registradas para este presupuesto.</td></tr>') +
+                '</tbody></table></div>' +
+                '<div style="background:var(--bg3);padding:18px 22px;border-top:1px solid var(--border);border-radius:0 0 var(--r) var(--r)">' +
+                '<div style="display:flex;justify-content:flex-end;gap:50px;text-align:right">' +
+                '<div>' +
+                '<div class="ts tx" style="margin-bottom:8px">Costo Directo (Subtotal)</div>' +
+                '<div class="ts tx" style="margin-bottom:8px;display:flex;align-items:center;justify-content:flex-end;gap:5px">Gastos Generales (<input type="number" value="' + ogg + '" style="width:50px;padding:2px 5px;margin:0;font-size:12px" onchange="updateOParams(' + o.id + ', this.value, null)" ' + (cw() && !o.presFinalizado ? '' : 'disabled') + '>)%</div>' +
+                '<div class="ts tx" style="margin-bottom:8px;display:flex;align-items:center;justify-content:flex-end;gap:5px">Utilidades (<input type="number" value="' + outil + '" style="width:50px;padding:2px 5px;margin:0;font-size:12px" onchange="updateOParams(' + o.id + ', null, this.value)" ' + (cw() && !o.presFinalizado ? '' : 'disabled') + '>)%</div>' +
+                '<div class="ts tx" style="margin-bottom:12px;font-weight:700;color:var(--text)">Subtotal Neto</div>' +
+                '<div class="ts tx" style="margin-bottom:12px">IVA (19%)</div>' +
+                '<div style="font-size:15px;font-weight:800;color:var(--accent);margin-top:12px">PRESUPUESTO TOTAL</div>' +
+                '</div>' +
+                '<div class="mono">' +
+                '<div style="margin-bottom:8px">' + clp(subtotal) + '</div>' +
+                '<div style="margin-bottom:8px">' + clp(gg) + '</div>' +
+                '<div style="margin-bottom:8px">' + clp(util) + '</div>' +
+                '<div style="margin-bottom:12px;font-weight:700;color:var(--text)">' + clp(neto) + '</div>' +
+                '<div style="margin-bottom:12px">' + clp(iva) + '</div>' +
+                '<div style="font-size:15px;font-weight:800;color:var(--accent);margin-top:12px">' + clp(total) + '</div>' +
+                '</div></div></div></div>';
+        }
+
+        function dMat() {
+            var mats = DB.mats.filter(function (m) { return m.oId === detId; });
+            document.getElementById('tp-mdet').innerHTML = '<div class="card" style="padding:0"><div class="tw"><table><thead><tr><th>Material</th><th>Cat.</th><th>U.</th><th>Presup.</th><th>Real</th><th>% Uso</th><th>P. Unit.</th><th>T. Presup.</th><th>T. Real</th><th>Dif.</th><th>Stock</th></tr></thead><tbody>' +
+                mats.map(function (m) { var tp = m.cp * m.p, tr = m.cr * m.p, d = tr - tp, pu = m.cp ? Math.round(m.cr / m.cp * 100) : 0; var stk = m.stk <= 0 ? '<span class="b b-r">0</span>' : m.stk < m.cp * .1 ? '<span class="b b-y">' + m.stk + '</span>' : '<span class="b b-g">' + m.stk + '</span>'; return '<tr><td><strong>' + m.nom + '</strong><div class="ts tx">' + m.prov + '</div></td><td><span class="tag">' + m.cat + '</span></td><td>' + m.u + '</td><td>' + m.cp.toLocaleString('es-CL') + '</td><td>' + m.cr.toLocaleString('es-CL') + '</td><td class="' + (pu > 100 ? 'tr2' : '') + '">' + pu + '%</td><td class="mono">' + clp(m.p) + '</td><td class="mono">' + clp(tp) + '</td><td class="mono">' + clp(tr) + '</td><td class="mono ' + (d > 0 ? 'tr2' : 'tg') + '">' + (d >= 0 ? '+' : '') + clp(d) + '</td><td>' + stk + '</td></tr>'; }).join('');
+            document.getElementById('tp-mdet').innerHTML += '</tbody></table></div></div>';
+        }
+
+        function dCot() {
+            var cots = DB.cots.filter(function (c) { return c.oId === detId; });
+            document.getElementById('tp-cdet').innerHTML = '<div class="card" style="padding:0"><div class="tw"><table><thead><tr><th>Ítem</th><th>Proveedor</th><th>Monto</th><th>F. Pago</th><th>Validez</th><th>Estado</th><th>Aprobó</th><th>Notas</th></tr></thead><tbody>' +
+                cots.map(function (c) { return '<tr><td><strong>' + c.item + '</strong></td><td>' + c.prov + '</td><td class="mono">' + clp(c.m) + '</td><td class="ts tx">' + c.fp + '</td><td class="ts">' + c.v + ' días</td><td>' + bc(c.est) + '</td><td class="ts tx">' + (c.aprobPor || '-') + '</td><td class="ts tx">' + (c.notas || '-') + '</td></tr>'; }).join('');
+            document.getElementById('tp-cdet').innerHTML += '</tbody></table></div></div>';
+        }
+
+        function dSub() {
+            var subs = DB.subs.filter(function (s) { return s.oId === detId; });
+            document.getElementById('tp-sdet').innerHTML = '<div class="card" style="padding:0"><div class="tw"><table><thead><tr><th>Empresa</th><th>RUT</th><th>Especialidad</th><th>Monto</th><th>Avance</th><th>Pagado</th><th>Retenido</th><th>Saldo</th><th>Estado</th><th>Contacto</th></tr></thead><tbody>' +
+                subs.map(function (s) { var ret = Math.round(s.m * s.ret / 100); return '<tr><td><strong>' + s.emp + '</strong></td><td class="ts tx mono">' + s.rut + '</td><td><span class="tag">' + s.esp + '</span></td><td class="mono">' + clp(s.m) + '</td><td><div style="display:flex;align-items:center;gap:5px"><div class="pb2" style="width:45px"><div class="pf" style="width:' + s.av + '%;background:var(--green)"></div></div>' + s.av + '%</div></td><td class="mono tg">' + clp(s.pag) + '</td><td class="mono ta">' + clp(ret) + '</td><td class="mono tr2">' + clp(s.m - s.pag) + '</td><td>' + bc(s.est) + '</td><td class="ts tx">' + s.ct + '</td></tr>'; }).join('');
+            document.getElementById('tp-sdet').innerHTML += '</tbody></table></div></div>';
+        }
+
+        function dHit() {
+            var hitos = DB.hitos.filter(function (h) { return h.oId === detId; }).sort(function (a, b) { return a.fi > b.fi ? 1 : -1; });
+            var gantt = hitos.map(function (h) { var col = h.est === 'Completado' ? 'var(--green)' : h.est === 'En curso' ? 'var(--blue)' : h.est === 'Atrasado' ? 'var(--red)' : 'var(--bg5)'; return '<div class="gantt-row"><div class="gantt-label">' + h.nom + '</div><div class="gantt-bar-wrap"><div class="gantt-bar" style="width:' + h.av + '%;background:' + col + '">' + (h.av >= 20 ? h.av + '%' : '') + '</div>' + (h.av < 20 ? '<span class="gantt-pct">' + h.av + '%</span>' : '') + '</div>' + bc(h.est) + '</div>'; }).join('');
+            document.getElementById('tp-hdet').innerHTML = '<div class="card"><div class="ct">📊 Gantt de avance</div>' + gantt + '</div>' +
+                '<div class="card" style="padding:0;margin-top:14px"><div class="tw"><table><thead><tr><th>Hito</th><th>Inicio plan.</th><th>Término plan.</th><th>Fecha real</th><th>Resp.</th><th>Estado</th><th>Notas</th></tr></thead><tbody>' +
+                hitos.map(function (h) { return '<tr><td><strong>' + h.nom + '</strong></td><td>' + h.fi + '</td><td>' + h.ff + '</td><td>' + (h.fr || '-') + '</td><td class="ts tx">' + (h.resp || '-') + '</td><td>' + bc(h.est) + '</td><td class="ts tx">' + (h.notas || '-') + '</td></tr>'; }).join('') +
+                '</tbody></table></div></div>';
+        }
+
+        function dEP() {
+            var eps = DB.eps.filter(function (e) { return e.oId === detId; });
+            document.getElementById('tp-epdet').innerHTML = '<div class="card" style="padding:0"><div class="tw"><table><thead><tr><th>EPO N°</th><th>Descripción</th><th>Monto bruto</th><th>Retención</th><th>Neto</th><th>F. Emisión</th><th>F. Pago est.</th><th>Estado</th></tr></thead><tbody>' +
+                eps.map(function (e) { var ret = Math.round(e.m * e.ret / 100); return '<tr><td><strong>' + e.n + '</strong></td><td>' + e.d + '</td><td class="mono">' + clp(e.m) + '</td><td class="mono ta">' + clp(ret) + '</td><td class="mono tg">' + clp(e.m - ret) + '</td><td>' + e.fe + '</td><td>' + e.fp + '</td><td>' + bc(e.est) + '</td></tr>'; }).join('');
+            document.getElementById('tp-epdet').innerHTML += '</tbody></table></div></div>';
+        }
+
+        function dNC() {
+            var ncs = DB.ncs.filter(function (n) { return n.oId === detId; });
+            document.getElementById('tp-ncdet').innerHTML = ncs.length ? '<div class="card" style="padding:0"><div class="tw"><table><thead><tr><th>N°</th><th>Descripción</th><th>Tipo</th><th>Severidad</th><th>Resp.</th><th>Fecha</th><th>Acción correctiva</th><th>Estado</th></tr></thead><tbody>' +
+                ncs.map(function (n) { return '<tr><td><strong>' + n.n + '</strong></td><td>' + n.d + '</td><td><span class="tag">' + n.t + '</span></td><td>' + bc(n.sev) + '</td><td class="ts tx">' + n.resp + '</td><td>' + n.f + '</td><td class="ts tx">' + n.ac + '</td><td>' + bc(n.est) + '</td></tr>'; }).join('') +
+                '</tbody></table></div></div>' : '<div class="ts tx" style="padding:16px">Sin no conformidades registradas.</div>';
+        }
+
+        function dCtrl() {
+            var o = DB.obras.find(function (x) { return x.id === detId; });
+            var parts = (DB.partidas || []).filter(function (p) { return p.oId === detId; });
+            var facs = (DB.facturas || []).filter(function (f) { return f.oId === detId; });
+
+            if (parts.length === 0) {
+                document.getElementById('tp-ctrldet').innerHTML = '<div class="card"><p class="ts tx">No hay partidas presupuestadas para controlar compras.</p></div>';
+                return;
+            }
+
+            var html = '<div class="fb" style="margin-bottom:14px"><h3 style="font-size:15px;font-weight:800;color:var(--text)">Control de Compras vs Cubicación</h3>' +
+                (cw() ? '<button class="btn btn-a btn-sm" onclick="openM(\'m-factura\')">+ Ingresar compra</button>' : '') + '</div>';
+
+            html += '<div class="card" style="padding:0"><div class="tw"><table><thead><tr><th>Ítem / Partida</th><th>Cant. Presupuestada</th><th>Cant. Comprada</th><th>Diferencia</th><th>% Desviación</th><th>Estado</th></tr></thead><tbody>';
+
+            var hasFacs = false;
+            parts.forEach(function (p) {
+                var pFacs = facs.filter(function (f) { return f.pId === p.id; });
+                var tCant = pFacs.reduce(function (s, f) { return s + f.cant; }, 0);
+                if (tCant === 0) return; // Sólo mostrar partidas con compras
+                hasFacs = true;
+
+                var diff = tCant - p.cant;
+                var pct = (tCant / p.cant) * 100 - 100;
+                var isAlert = pct > 5;
+
+                var status = isAlert ? '<span style="color:var(--red);font-weight:700">⚠️ ALERTA: SOBRECOMPRA (>5%)</span>' : '<span style="color:var(--green)">✅ En norma</span>';
+
+                html += '<tr><td><strong>' + p.item + '</strong></td>' +
+                    '<td class="mono">' + p.cant + ' ' + p.u + '</td>' +
+                    '<td class="mono" style="' + (isAlert ? 'color:var(--red);font-weight:bold' : '') + '">' + tCant + ' ' + p.u + '</td>' +
+                    '<td class="mono ' + (diff > 0 ? 'tr2' : 'tg') + '">' + (diff > 0 ? '+' : '') + diff.toFixed(2) + ' ' + p.u + '</td>' +
+                    '<td class="mono ' + (isAlert ? 'tr2' : 'tg') + '">' + (pct > 0 ? '+' : '') + pct.toFixed(1) + '%</td>' +
+                    '<td>' + status + '</td></tr>';
+            });
+
+            if (!hasFacs) {
+                html += '<tr><td colspan="6" class="ts tx" style="text-align:center;padding:20px">Aún no se han ingresado facturas para las partidas de esta obra.</td></tr>';
+            }
+
+            html += '</tbody></table></div></div>';
+
+            // Listado de facturas
+            html += '<h3 style="font-size:14px;font-weight:700;margin:20px 0 10px;color:var(--text)">Detalle de Boletas/Facturas ingresadas</h3>';
+            html += '<div class="card" style="padding:0"><div class="tw"><table><thead><tr><th>Fecha</th><th>Partida</th><th>Proveedor</th><th>N° Doc.</th><th>Cantidad</th><th>Monto</th>' + (cw() ? '<th></th>' : '') + '</tr></thead><tbody>';
+            if (facs.length > 0) {
+                html += facs.map(function (f) {
+                    var p = parts.find(function (x) { return x.id === f.pId; });
+                    return '<tr><td>' + f.f + '</td><td><span class="tag">' + (p ? p.item : '-') + '</span></td><td>' + f.prov + '</td><td class="ts tx">' + f.doc + '</td><td class="mono">' + f.cant + ' ' + (p ? p.u : '') + '</td><td class="mono">' + clp(f.m) + '</td>' + (cw() ? '<td><button class="btn btn-s btn-sm" onclick="delFactura(' + f.id + ')">✕</button></td>' : '') + '</tr>';
+                }).join('');
+            } else {
+                html += '<tr><td colspan="' + (cw() ? '7' : '6') + '" class="ts tx" style="text-align:center;padding:16px">Sin documentos.</td></tr>';
+            }
+            html += '</tbody></table></div></div>';
+
+            document.getElementById('tp-ctrldet').innerHTML = html;
+        }
+
+        // SAVES
+        function popSels() {
+            var opts = DB.obras.map(function (o) { return '<option value="' + o.id + '">' + o.nom + '</option>'; }).join('');
+            ['mat-o', 'cot-o', 'sub-o', 'hit-o', 'ep-o', 'fl-o', 'nc-o', 'fac-o'].forEach(function (id) { var e = document.getElementById(id); if (e) e.innerHTML = opts; });
+            ['f-mo', 'f-co', 'f-ho'].forEach(function (id) { var e = document.getElementById(id); if (e) e.innerHTML = '<option value="">Todas las obras</option>' + opts; });
+        }
+        function updFacPartidas() {
+            var oid = parseInt(document.getElementById('fac-o').value);
+            var parts = (DB.partidas || []).filter(function (p) { return p.oId === oid; });
+            document.getElementById('fac-p').innerHTML = parts.map(function (p) { return '<option value="' + p.id + '">' + p.item + ' (' + p.u + ')</option>'; }).join('');
+        }
+        function openM(id) {
+            document.getElementById(id).classList.add('open');
+            var t = td();['cot-f', 'ep-fe', 'ep-fp', 'fl-f', 'fac-f'].forEach(function (x) { var e = document.getElementById(x); if (e && !e.value) e.value = t; });
+            if (id === 'm-factura' && !document.getElementById('fac-o').value && DB.obras.length) { document.getElementById('fac-o').value = detId || DB.obras[0].id; updFacPartidas(); }
+        }
+        function closeM(id) { document.getElementById(id).classList.remove('open'); }
+        window.addEventListener('click', function (e) { if (e.target.classList.contains('mo')) e.target.classList.remove('open'); });
+        window.addEventListener('keydown', function (e) { if (e.key === 'Escape') document.querySelectorAll('.mo.open').forEach(function (m) { m.classList.remove('open'); }); });
+
+        function saveObra() {
+            var n = document.getElementById('o-nom').value.trim(), p = parseFloat(document.getElementById('o-pres').value) || 0;
+            if (!n || !p) { alert('Nombre y presupuesto son obligatorios'); return; }
+            var espArr = Array.from(document.querySelectorAll('.o-esp-chk:checked')).map(function (c) { return c.value; });
+            var espOth = document.getElementById('o-esp-other').value.trim();
+            if (espOth) espArr.push(espOth);
+
+            DB.obras.push({ id: DB.ids.o++, nom: n, tipo: document.getElementById('o-tipo').value, dir: document.getElementById('o-dir').value, cli: document.getElementById('o-cli').value, ito: document.getElementById('o-ito').value, ini: document.getElementById('o-ini').value, fin: document.getElementById('o-fin').value, pres: p, sup: parseFloat(document.getElementById('o-sup').value) || 0, resp: document.getElementById('o-resp').value, av: parseInt(document.getElementById('o-av').value) || 0, est: document.getElementById('o-est').value, ct: document.getElementById('o-ct').value, desc: document.getElementById('o-desc').value, gg: parseFloat(document.getElementById('o-gg').value) || 15, util: parseFloat(document.getElementById('o-util').value) || 10, foferta: document.getElementById('o-foferta').value, estesp: document.getElementById('o-estesp').value, esplist: espArr.join(', ') });
+            closeM('m-obra'); popSels(); renderObras();
+        }
+        function deleteObra(id) {
+            var o = DB.obras.find(function (x) { return x.id === id; });
+            if (!o) return;
+            if (!confirm('¿Eliminar la obra "' + o.nom + '" y todos sus registros asociados?\n\nEsta acción no se puede deshacer.')) return;
+            DB.obras = DB.obras.filter(function (x) { return x.id !== id; });
+            DB.mats = DB.mats.filter(function (x) { return x.oId !== id; });
+            DB.cots = DB.cots.filter(function (x) { return x.oId !== id; });
+            DB.subs = DB.subs.filter(function (x) { return x.oId !== id; });
+            DB.hitos = DB.hitos.filter(function (x) { return x.oId !== id; });
+            DB.eps = DB.eps.filter(function (x) { return x.oId !== id; });
+            DB.flujo = DB.flujo.filter(function (x) { return x.oId !== id; });
+            DB.ncs = DB.ncs.filter(function (x) { return x.oId !== id; });
+            DB.facturas = DB.facturas.filter(function (x) { return x.oId !== id; });
+            popSels(); renderObras(); renderDash();
+        }
+        function saveMat() {
+            var n = document.getElementById('mat-n').value.trim(); if (!n) { alert('Nombre obligatorio'); return; }
+            DB.mats.push({ id: DB.ids.m++, oId: parseInt(document.getElementById('mat-o').value), nom: n, cat: document.getElementById('mat-c').value, u: document.getElementById('mat-u').value, cp: parseFloat(document.getElementById('mat-cp').value) || 0, cr: parseFloat(document.getElementById('mat-cr').value) || 0, p: parseFloat(document.getElementById('mat-p').value) || 0, stk: parseFloat(document.getElementById('mat-s').value) || 0, prov: document.getElementById('mat-prov').value, oc: document.getElementById('mat-oc').value });
+            closeM('m-mat'); renderMats();
+        }
+        function savePartida() {
+            var item = document.getElementById('part-item').value.trim();
+            var cant = parseFloat(document.getElementById('part-cant').value) || 0;
+            var pu = parseFloat(document.getElementById('part-pu').value) || 0;
+            if (!item || cant <= 0 || pu <= 0) { alert('Ítem, cantidad y precio son obligatorios'); return; }
+            if (!DB.partidas) DB.partidas = [];
+            if (!DB.ids.part) DB.ids.part = 1;
+            DB.partidas.push({ id: DB.ids.part++, oId: detId, item: item, u: document.getElementById('part-u').value || 'un', cant: cant, pu: pu });
+            closeM('m-partida');
+            document.getElementById('part-item').value = '';
+            document.getElementById('part-u').value = '';
+            document.getElementById('part-cant').value = '1';
+            document.getElementById('part-pu').value = '0';
+            dPres();
+        }
+        function delPartida(id) {
+            if (!confirm('¿Eliminar esta partida?')) return;
+            DB.partidas = DB.partidas.filter(function (p) { return p.id !== id; });
+            dPres();
+        }
+        function updateOParams(id, gg, util) {
+            var o = DB.obras.find(function (x) { return x.id === id; });
+            if (!o) return;
+            if (gg !== null && gg !== '') o.gg = parseFloat(gg) || 0;
+            if (util !== null && util !== '') o.util = parseFloat(util) || 0;
+            dPres();
+        }
+        function saveCot() {
+            var it = document.getElementById('cot-it').value.trim(); if (!it) { alert('Ítem obligatorio'); return; }
+            DB.cots.push({ id: DB.ids.c++, oId: parseInt(document.getElementById('cot-o').value), item: it, prov: document.getElementById('cot-prov').value, m: parseFloat(document.getElementById('cot-m').value) || 0, f: document.getElementById('cot-f').value, v: parseInt(document.getElementById('cot-v').value) || 30, fp: document.getElementById('cot-fp').value, est: document.getElementById('cot-est').value, aprobPor: '', notas: document.getElementById('cot-n').value });
+            closeM('m-cot'); renderCots();
+        }
+        function saveSub() {
+            var e = document.getElementById('sub-e').value.trim(); if (!e) { alert('Empresa obligatoria'); return; }
+            DB.subs.push({ id: DB.ids.s++, oId: parseInt(document.getElementById('sub-o').value), emp: e, rut: document.getElementById('sub-rut').value, esp: document.getElementById('sub-esp').value, m: parseFloat(document.getElementById('sub-m').value) || 0, ret: parseFloat(document.getElementById('sub-ret').value) || 5, pag: parseFloat(document.getElementById('sub-pag').value) || 0, av: parseInt(document.getElementById('sub-av').value) || 0, est: document.getElementById('sub-est').value, ct: document.getElementById('sub-ct').value });
+            closeM('m-sub'); renderSubs();
+        }
+        function saveHito() {
+            var n = document.getElementById('hit-n').value.trim(); if (!n) { alert('Nombre obligatorio'); return; }
+            DB.hitos.push({ id: DB.ids.h++, oId: parseInt(document.getElementById('hit-o').value), nom: n, fi: document.getElementById('hit-fi').value, ff: document.getElementById('hit-ff').value, fr: document.getElementById('hit-fr').value, av: parseInt(document.getElementById('hit-av').value) || 0, est: document.getElementById('hit-est').value, resp: document.getElementById('hit-r').value, notas: document.getElementById('hit-no').value });
+            closeM('m-hito'); renderHitos();
+        }
+        function saveEP() {
+            var d = document.getElementById('ep-d').value.trim(); if (!d) { alert('Descripción obligatoria'); return; }
+            DB.eps.push({ id: DB.ids.ep++, oId: parseInt(document.getElementById('ep-o').value), n: document.getElementById('ep-n').value, d: d, m: parseFloat(document.getElementById('ep-m').value) || 0, ret: parseFloat(document.getElementById('ep-ret').value) || 5, fe: document.getElementById('ep-fe').value, fp: document.getElementById('ep-fp').value, est: document.getElementById('ep-est').value });
+            closeM('m-ep'); renderEP();
+        }
+        function saveFlujo() {
+            var c = document.getElementById('fl-c').value.trim(); if (!c) { alert('Concepto obligatorio'); return; }
+            DB.flujo.push({ id: DB.ids.fl++, oId: parseInt(document.getElementById('fl-o').value), tipo: document.getElementById('fl-t').value, c: c, m: parseFloat(document.getElementById('fl-m').value) || 0, f: document.getElementById('fl-f').value, cat: document.getElementById('fl-cat').value });
+            closeM('m-flujo'); renderFlujo();
+        }
+        function saveNC() {
+            var d = document.getElementById('nc-d').value.trim(); if (!d) { alert('Descripción obligatoria'); return; }
+            DB.ncs.push({ id: DB.ids.nc++, oId: parseInt(document.getElementById('nc-o').value), n: document.getElementById('nc-n').value, d: d, t: document.getElementById('nc-t').value, sev: document.getElementById('nc-sev').value, resp: document.getElementById('nc-r').value, f: document.getElementById('nc-f').value, ac: document.getElementById('nc-ac').value, est: 'Abierta' });
+            closeM('m-nc'); renderNC();
+        }
+        function saveFactura() {
+            var prov = document.getElementById('fac-prov').value.trim();
+            var doc = document.getElementById('fac-doc').value.trim();
+            var pId = parseInt(document.getElementById('fac-p').value);
+            var cant = parseFloat(document.getElementById('fac-cant').value) || 0;
+            var monto = parseFloat(document.getElementById('fac-monto').value) || 0;
+            if (!prov || !doc || !pId || cant <= 0 || monto <= 0) { alert('Todos los campos son obligatorios y deben ser mayores a 0'); return; }
+            if (!DB.facturas) DB.facturas = [];
+            DB.facturas.push({ id: DB.ids.fac++, oId: parseInt(document.getElementById('fac-o').value), pId: pId, prov: prov, doc: doc, f: document.getElementById('fac-f').value, cant: cant, m: monto });
+            closeM('m-factura'); document.getElementById('fac-prov').value = ''; document.getElementById('fac-doc').value = ''; document.getElementById('fac-cant').value = '1'; document.getElementById('fac-monto').value = '0';
+            if (document.getElementById('pg-compras').classList.contains('active')) renderCompras();
+            if (document.getElementById('tp-ctrldet') && document.getElementById('tp-ctrldet').classList.contains('active')) dCtrl();
+        }
+        function delFactura(id) {
+            if (!confirm('¿Eliminar esta factura?')) return;
+            DB.facturas = DB.facturas.filter(function (f) { return f.id !== id; });
+            dCtrl();
+        }
+        function saveUsr() {
+            var l = document.getElementById('u-log').value.trim(), p = document.getElementById('u-pass').value, n = document.getElementById('u-nom').value.trim();
+            if (!l || !p || !n) { alert('Todos los campos son obligatorios'); return; }
+            if (p.length < 6) { alert('Contraseña mínimo 6 caracteres'); return; }
+            DB.xusers.push({ 
+                login: l, 
+                pass: p, 
+                nombre: n, 
+                rol: document.getElementById('u-rol').value, 
+                init: n.split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase(),
+                perms: {
+                    w: document.getElementById('u-p-w').checked,
+                    ap: document.getElementById('u-p-ap').checked,
+                    u: document.getElementById('u-p-u').checked
+                }
+            });
+            closeM('m-usr'); renderUsers();
+        }
+    </script>
+</body>
+
+</html>
+HTMLEOF
